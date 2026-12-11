@@ -271,7 +271,7 @@ function JourneySimulator() {
       <PageHeader
         eyebrow="Simulation & Scenario Workspace"
         title="Customer Journey Simulation & Policy Lab"
-        description="Run counterfactual simulations, evaluate what-if omnichannel scenarios, test stochastic Markov path transitions calibrated on 2.75M RetailRocket events, and monitor real-time event streams."
+        description="Run counterfactual simulations, evaluate what-if omnichannel scenarios, test stochastic Markov transitions, and monitor real-time event streams."
         actions={
           <div className="flex items-center gap-2">
             <ProvenanceBadge type="SIMULATED" />
@@ -372,215 +372,283 @@ function JourneySimulator() {
           )}
 
           {scenarioData && draft && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-              {/* Left Column: Interactive Channel Controls */}
-              <GlassCard className="p-5 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between pb-3 border-b border-border">
-                    <SectionTitle
-                      title="Channel Touchpoint Sliders"
-                      subtitle="Simulate visits and basket additions across digital and physical touchpoints"
-                    />
-                    <button
-                      onClick={resetScenario}
-                      className="text-xs text-teal-800 hover:underline flex items-center gap-1"
-                      title="Reset touchpoints to observed web baseline"
-                    >
-                      <RotateCcw className="w-3 h-3" />
-                      <span>Reset</span>
-                    </button>
-                  </div>
-
-                  <div className="space-y-4 mt-4">
-                    {CHANNEL_ORDER.map((chKey) => {
-                      const meta = CHANNEL_META[chKey];
-                      const Icon = meta.icon;
-                      const viewsVal = draft.channels[chKey].views;
-                      const cartsVal = draft.channels[chKey].carts;
-
-                      return (
-                        <div
-                          key={chKey}
-                          className="p-3.5 rounded-md border border-border bg-slate-50/60 space-y-3"
-                        >
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <div className="w-6 h-6 rounded bg-slate-200 grid place-items-center text-slate-700">
-                                <Icon className="w-3.5 h-3.5" />
-                              </div>
-                              <span className="text-xs font-semibold text-slate-900">
-                                {meta.label}
-                              </span>
-                            </div>
-                            <ProvenanceBadge type={meta.provenance} />
-                          </div>
-
-                          {/* Views Slider */}
-                          <div>
-                            <div className="flex justify-between text-[11px] text-slate-600 mb-1">
-                              <span>Page Views / Touchpoints</span>
-                              <strong className="font-mono text-slate-900">{viewsVal}</strong>
-                            </div>
-                            <input
-                              type="range"
-                              min={0}
-                              max={viewsMax}
-                              value={viewsVal}
-                              onChange={(e) => setChannel(chKey, { views: Number(e.target.value) })}
-                              className="w-full accent-teal-700 cursor-pointer"
-                              aria-label={`${meta.label} views`}
-                            />
-                          </div>
-
-                          {/* Carts Slider */}
-                          <div>
-                            <div className="flex justify-between text-[11px] text-slate-600 mb-1">
-                              <span>Add-to-Cart Actions</span>
-                              <strong className="font-mono text-slate-900">{cartsVal}</strong>
-                            </div>
-                            <input
-                              type="range"
-                              min={0}
-                              max={cartsMax}
-                              value={cartsVal}
-                              onChange={(e) => setChannel(chKey, { carts: Number(e.target.value) })}
-                              className="w-full accent-teal-700 cursor-pointer"
-                              aria-label={`${meta.label} carts`}
-                            />
-                          </div>
+            <div className="space-y-5">
+              <GlassCard className="overflow-hidden border-primary/20 bg-card p-0">
+                <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-stretch">
+                  <div className="p-5 sm:p-6 border-b lg:border-b-0 lg:border-r border-border">
+                    <div className="text-[10px] uppercase tracking-[0.18em] font-semibold text-muted-foreground">
+                      Baseline policy
+                    </div>
+                    <div className="mt-3 flex items-end gap-3">
+                      <div className="font-mono text-4xl sm:text-5xl font-semibold tracking-tight text-foreground">
+                        {(scenarioData.baseline.buyProbability * 100).toFixed(2)}%
+                      </div>
+                      <div className="pb-1.5 text-xs text-muted-foreground">
+                        observed twin probability
+                      </div>
+                    </div>
+                    <div className="mt-5 flex items-center gap-2">
+                      {scenarioData.journey.slice(0, 5).map((step, index) => (
+                        <div key={`${step.step}-${step.label}`} className="flex items-center gap-2">
+                          <div className="h-2 w-2 rounded-full bg-muted-foreground/50" />
+                          {index < Math.min(scenarioData.journey.length, 5) - 1 && (
+                            <div className="h-px w-8 sm:w-12 bg-border" />
+                          )}
                         </div>
-                      );
-                    })}
+                      ))}
+                    </div>
+                  </div>
+                  <div className="grid place-items-center px-5 py-4 lg:py-0">
+                    <div
+                      className={`rounded-full border px-4 py-3 text-center transition-all duration-500 ${
+                        scenarioData.delta.percentagePoints >= 0
+                          ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                          : "border-rose-300 bg-rose-50 text-rose-800"
+                      }`}
+                    >
+                      <div className="text-[10px] uppercase tracking-wider font-semibold">
+                        intervention
+                      </div>
+                      <div className="mt-1 font-mono text-lg font-bold">
+                        {scenarioData.delta.percentagePoints >= 0 ? "+" : ""}
+                        {scenarioData.delta.percentagePoints.toFixed(2)} pp
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-5 sm:p-6 border-t lg:border-t-0 lg:border-l border-border">
+                    <div className="text-[10px] uppercase tracking-[0.18em] font-semibold text-primary">
+                      Intervention policy
+                    </div>
+                    <div className="mt-3 flex items-end gap-3">
+                      <div className="font-mono text-4xl sm:text-5xl font-semibold tracking-tight text-primary transition-all duration-500">
+                        {(scenarioData.prediction.buyProbability * 100).toFixed(2)}%
+                      </div>
+                      <div className="pb-1.5 text-xs text-muted-foreground">
+                        re-scored probability
+                      </div>
+                    </div>
+                    <div className="mt-5 text-xs text-muted-foreground">
+                      {scenarioData.omnichannel.channelsUsed} touchpoint channels ·{" "}
+                      {scenarioData.omnichannel.totalEvents} simulated events
+                    </div>
                   </div>
                 </div>
-
-                <p className="mt-4 text-[10px] text-muted-foreground pt-3 border-t border-border">
-                  Online store represents observed RetailRocket history. Mobile App and In-Store
-                  touchpoints are hypothetical scenario inputs evaluated by XGBoost V2.
-                </p>
               </GlassCard>
 
-              {/* Middle & Right: Model Outcome & Channel Attribution */}
-              <div className="lg:col-span-2 space-y-5">
-                {/* Propensity Delta Comparison Card */}
-                <GlassCard className="p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
-                    <div>
-                      <span className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider block">
-                        Live Scenario Re-Scoring
-                      </span>
-                      <h3 className="text-base font-bold text-slate-900">
-                        Unified Digital Twin Response
-                      </h3>
-                    </div>
-                    <Chip
-                      tone={scenarioData.prediction.predictedBuyer === 1 ? "emerald" : "default"}
-                    >
-                      {scenarioData.prediction.predictedBuyer === 1
-                        ? "Predicted Buyer"
-                        : "Predicted Non-Buyer"}
-                    </Chip>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
-                    <div className="p-3 rounded-md bg-slate-50 border border-border">
-                      <span className="text-[10px] text-muted-foreground uppercase font-semibold block">
-                        Baseline P(Buy)
-                      </span>
-                      <span className="text-xl font-bold font-mono text-slate-700 mt-1 block">
-                        {(scenarioData.baseline.buyProbability * 100).toFixed(2)}%
-                      </span>
-                      <span className="text-[10px] text-muted-foreground">Observed baseline</span>
-                    </div>
-                    <div className="p-3 rounded-md bg-teal-50/70 border border-teal-200">
-                      <span className="text-[10px] text-teal-800 uppercase font-semibold block">
-                        Simulated P(Buy)
-                      </span>
-                      <span className="text-xl font-bold font-mono text-teal-900 mt-1 block">
-                        {(scenarioData.prediction.buyProbability * 100).toFixed(2)}%
-                      </span>
-                      <span className="text-[10px] text-teal-700">Re-scored outcome</span>
-                    </div>
-                    <div className="p-3 rounded-md bg-slate-50 border border-border">
-                      <span className="text-[10px] text-muted-foreground uppercase font-semibold block">
-                        Probability Lift
-                      </span>
-                      <span
-                        className={`text-xl font-bold font-mono mt-1 block ${
-                          scenarioData.delta.percentagePoints >= 0
-                            ? "text-emerald-700"
-                            : "text-rose-700"
-                        }`}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                {/* Left Column: Interactive Channel Controls */}
+                <GlassCard className="p-5 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between pb-3 border-b border-border">
+                      <SectionTitle
+                        title="Channel Touchpoint Sliders"
+                        subtitle="Simulate visits and basket additions across digital and physical touchpoints"
+                      />
+                      <button
+                        onClick={resetScenario}
+                        className="text-xs text-teal-800 hover:underline flex items-center gap-1"
+                        title="Reset touchpoints to observed web baseline"
                       >
-                        {scenarioData.delta.percentagePoints >= 0 ? "+" : ""}
-                        {scenarioData.delta.percentagePoints.toFixed(2)}%
-                      </span>
-                      <span className="text-[10px] text-muted-foreground">Percentage points</span>
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Reset</span>
+                      </button>
                     </div>
-                    <div className="p-3 rounded-md bg-slate-50 border border-border">
-                      <span className="text-[10px] text-muted-foreground uppercase font-semibold block">
-                        Decision Threshold
-                      </span>
-                      <span className="text-xl font-bold font-mono text-slate-900 mt-1 block">
-                        {(scenarioData.prediction.threshold * 100).toFixed(2)}%
-                      </span>
-                      <span className="text-[10px] text-muted-foreground">F1 Cutoff</span>
+
+                    <div className="space-y-4 mt-4">
+                      {CHANNEL_ORDER.map((chKey) => {
+                        const meta = CHANNEL_META[chKey];
+                        const Icon = meta.icon;
+                        const viewsVal = draft.channels[chKey].views;
+                        const cartsVal = draft.channels[chKey].carts;
+
+                        return (
+                          <div
+                            key={chKey}
+                            className="p-3.5 rounded-md border border-border bg-slate-50/60 space-y-3"
+                          >
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <div className="w-6 h-6 rounded bg-slate-200 grid place-items-center text-slate-700">
+                                  <Icon className="w-3.5 h-3.5" />
+                                </div>
+                                <span className="text-xs font-semibold text-slate-900">
+                                  {meta.label}
+                                </span>
+                              </div>
+                              <ProvenanceBadge type={meta.provenance} />
+                            </div>
+
+                            {/* Views Slider */}
+                            <div>
+                              <div className="flex justify-between text-[11px] text-slate-600 mb-1">
+                                <span>Page Views / Touchpoints</span>
+                                <strong className="font-mono text-slate-900">{viewsVal}</strong>
+                              </div>
+                              <input
+                                type="range"
+                                min={0}
+                                max={viewsMax}
+                                value={viewsVal}
+                                onChange={(e) =>
+                                  setChannel(chKey, { views: Number(e.target.value) })
+                                }
+                                className="w-full accent-teal-700 cursor-pointer"
+                                aria-label={`${meta.label} views`}
+                              />
+                            </div>
+
+                            {/* Carts Slider */}
+                            <div>
+                              <div className="flex justify-between text-[11px] text-slate-600 mb-1">
+                                <span>Add-to-Cart Actions</span>
+                                <strong className="font-mono text-slate-900">{cartsVal}</strong>
+                              </div>
+                              <input
+                                type="range"
+                                min={0}
+                                max={cartsMax}
+                                value={cartsVal}
+                                onChange={(e) =>
+                                  setChannel(chKey, { carts: Number(e.target.value) })
+                                }
+                                className="w-full accent-teal-700 cursor-pointer"
+                                aria-label={`${meta.label} carts`}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
 
-                  <div className="mt-4 p-3 rounded-md bg-slate-50 border border-border text-xs text-slate-700 leading-relaxed">
-                    <strong>Interpretation:</strong> {scenarioData.narrative}
-                  </div>
+                  <p className="mt-4 text-[10px] text-muted-foreground pt-3 border-t border-border">
+                    Online store represents observed RetailRocket history. Mobile App and In-Store
+                    touchpoints are hypothetical scenario inputs evaluated by XGBoost V2.
+                  </p>
                 </GlassCard>
 
-                {/* Leave-One-Out Channel Attribution Table */}
-                <GlassCard className="p-5">
-                  <SectionTitle
-                    title="Leave-One-Out Touchpoint Attribution"
-                    subtitle="Calculated by dropping each touchpoint from the feature vector and re-scoring inference with XGBoost"
-                  />
-                  <div className="overflow-x-auto mt-2">
-                    <table className="w-full text-xs">
-                      <thead>
-                        <tr className="border-b border-border text-muted-foreground">
-                          <th className="text-left font-semibold py-2">Touchpoint Channel</th>
-                          <th className="text-right font-semibold py-2">Views</th>
-                          <th className="text-right font-semibold py-2">Carts</th>
-                          <th className="text-right font-semibold py-2">Event Share</th>
-                          <th className="text-right font-semibold py-2">Score Without Channel</th>
-                          <th className="text-right font-semibold py-2">Attributed Impact</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border/60">
-                        {scenarioData.channels.map((ch) => (
-                          <tr key={ch.key} className="hover:bg-slate-50 transition-colors">
-                            <td className="py-2.5 font-medium text-slate-800 flex items-center gap-2">
-                              <span>{ch.label}</span>
-                              <ProvenanceBadge type={ch.observed ? "OBSERVED" : "SYNTHETIC"} />
-                            </td>
-                            <td className="py-2.5 text-right font-mono text-slate-700">
-                              {ch.views}
-                            </td>
-                            <td className="py-2.5 text-right font-mono text-slate-700">
-                              {ch.carts}
-                            </td>
-                            <td className="py-2.5 text-right font-mono text-slate-700">
-                              {ch.sharePct}%
-                            </td>
-                            <td className="py-2.5 text-right font-mono text-slate-600">
-                              {(ch.probabilityWithout * 100).toFixed(2)}%
-                            </td>
-                            <td className="py-2.5 text-right font-mono font-bold text-teal-800">
-                              {ch.attributionPoints >= 0
-                                ? `+${ch.attributionPoints.toFixed(2)}%`
-                                : `${ch.attributionPoints.toFixed(2)}%`}
-                            </td>
+                {/* Middle & Right: Model Outcome & Channel Attribution */}
+                <div className="lg:col-span-2 space-y-5">
+                  {/* Propensity Delta Comparison Card */}
+                  <GlassCard className="p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
+                      <div>
+                        <span className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider block">
+                          Live Scenario Re-Scoring
+                        </span>
+                        <h3 className="text-base font-bold text-slate-900">
+                          Unified Digital Twin Response
+                        </h3>
+                      </div>
+                      <Chip
+                        tone={scenarioData.prediction.predictedBuyer === 1 ? "emerald" : "default"}
+                      >
+                        {scenarioData.prediction.predictedBuyer === 1
+                          ? "Predicted Buyer"
+                          : "Predicted Non-Buyer"}
+                      </Chip>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+                      <div className="p-3 rounded-md bg-slate-50 border border-border">
+                        <span className="text-[10px] text-muted-foreground uppercase font-semibold block">
+                          Baseline P(Buy)
+                        </span>
+                        <span className="text-xl font-bold font-mono text-slate-700 mt-1 block">
+                          {(scenarioData.baseline.buyProbability * 100).toFixed(2)}%
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">Observed baseline</span>
+                      </div>
+                      <div className="p-3 rounded-md bg-teal-50/70 border border-teal-200">
+                        <span className="text-[10px] text-teal-800 uppercase font-semibold block">
+                          Simulated P(Buy)
+                        </span>
+                        <span className="text-xl font-bold font-mono text-teal-900 mt-1 block">
+                          {(scenarioData.prediction.buyProbability * 100).toFixed(2)}%
+                        </span>
+                        <span className="text-[10px] text-teal-700">Re-scored outcome</span>
+                      </div>
+                      <div className="p-3 rounded-md bg-slate-50 border border-border">
+                        <span className="text-[10px] text-muted-foreground uppercase font-semibold block">
+                          Probability Lift
+                        </span>
+                        <span
+                          className={`text-xl font-bold font-mono mt-1 block ${
+                            scenarioData.delta.percentagePoints >= 0
+                              ? "text-emerald-700"
+                              : "text-rose-700"
+                          }`}
+                        >
+                          {scenarioData.delta.percentagePoints >= 0 ? "+" : ""}
+                          {scenarioData.delta.percentagePoints.toFixed(2)}%
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">Percentage points</span>
+                      </div>
+                      <div className="p-3 rounded-md bg-slate-50 border border-border">
+                        <span className="text-[10px] text-muted-foreground uppercase font-semibold block">
+                          Decision Threshold
+                        </span>
+                        <span className="text-xl font-bold font-mono text-slate-900 mt-1 block">
+                          {(scenarioData.prediction.threshold * 100).toFixed(2)}%
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">F1 Cutoff</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 p-3 rounded-md bg-slate-50 border border-border text-xs text-slate-700 leading-relaxed">
+                      <strong>Interpretation:</strong> {scenarioData.narrative}
+                    </div>
+                  </GlassCard>
+
+                  {/* Leave-One-Out Channel Attribution Table */}
+                  <GlassCard className="p-5">
+                    <SectionTitle
+                      title="Leave-One-Out Touchpoint Attribution"
+                      subtitle="Calculated by dropping each touchpoint from the feature vector and re-scoring inference with XGBoost"
+                    />
+                    <div className="overflow-x-auto mt-2">
+                      <table className="w-full text-xs">
+                        <thead>
+                          <tr className="border-b border-border text-muted-foreground">
+                            <th className="text-left font-semibold py-2">Touchpoint Channel</th>
+                            <th className="text-right font-semibold py-2">Views</th>
+                            <th className="text-right font-semibold py-2">Carts</th>
+                            <th className="text-right font-semibold py-2">Event Share</th>
+                            <th className="text-right font-semibold py-2">Score Without Channel</th>
+                            <th className="text-right font-semibold py-2">Attributed Impact</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </GlassCard>
+                        </thead>
+                        <tbody className="divide-y divide-border/60">
+                          {scenarioData.channels.map((ch) => (
+                            <tr key={ch.key} className="hover:bg-slate-50 transition-colors">
+                              <td className="py-2.5 font-medium text-slate-800 flex items-center gap-2">
+                                <span>{ch.label}</span>
+                                <ProvenanceBadge type={ch.observed ? "OBSERVED" : "SYNTHETIC"} />
+                              </td>
+                              <td className="py-2.5 text-right font-mono text-slate-700">
+                                {ch.views}
+                              </td>
+                              <td className="py-2.5 text-right font-mono text-slate-700">
+                                {ch.carts}
+                              </td>
+                              <td className="py-2.5 text-right font-mono text-slate-700">
+                                {ch.sharePct}%
+                              </td>
+                              <td className="py-2.5 text-right font-mono text-slate-600">
+                                {(ch.probabilityWithout * 100).toFixed(2)}%
+                              </td>
+                              <td className="py-2.5 text-right font-mono font-bold text-teal-800">
+                                {ch.attributionPoints >= 0
+                                  ? `+${ch.attributionPoints.toFixed(2)}%`
+                                  : `${ch.attributionPoints.toFixed(2)}%`}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </GlassCard>
+                </div>
               </div>
             </div>
           )}
@@ -609,12 +677,10 @@ function JourneySimulator() {
                     className="w-full h-8 px-2.5 rounded-md border border-border bg-slate-50 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-teal-700"
                   >
                     <option value="NONE">Baseline (No Intervention)</option>
-                    <option value="FREE_SHIPPING_NUDGE">
-                      Free Shipping Nudge (+20% Cart-to-Buy)
-                    </option>
-                    <option value="DISCOUNT_10PCT">10% Discount Incentive (+45% Conversion)</option>
+                    <option value="FREE_SHIPPING_NUDGE">Free Shipping Nudge</option>
+                    <option value="DISCOUNT_10PCT">10% Discount Incentive</option>
                     <option value="PERSONALIZED_RECOMMENDATION">
-                      Personalized Recommendations (+25% View-to-Cart)
+                      Personalized Recommendations
                     </option>
                   </select>
                 </div>

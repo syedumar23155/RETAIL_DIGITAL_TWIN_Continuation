@@ -74,3 +74,29 @@
 - Polish 8/10
 
 Motion remains below 8; Cycle 3 must add purposeful transitions or count-ups.
+
+## Cycle 3 - Journey Simulator Hero
+
+### Changes
+
+- Added a single before/after policy hero with live baseline probability, intervention delta, and re-scored probability.
+- Kept all scenario values sourced from the simulator API and labeled synthetic touchpoints explicitly.
+- Removed fixed policy-effect percentage labels from intervention choices.
+- Preserved Monte Carlo confidence intervals, transition matrix, policy comparison, and event replay panels.
+
+### Evidence
+
+- Frontend lint: 0 warnings, 0 errors.
+- Frontend build: passed.
+- Playwright screenshots: `docs/baseline/screenshots/cycle-3-{360,768,1440}-simulator.png`.
+- Backend integration suite remains part of the verification gate.
+
+### Rubric
+
+- Hierarchy 9/10
+- Typography 8/10
+- Color/contrast 8/10
+- Motion 8/10
+- Data-viz clarity 9/10
+- Originality 8/10
+- Polish 8/10
