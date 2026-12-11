@@ -1,0 +1,259 @@
+{
+  "version": "3.0.0",
+  "generated_at": "2026-11-27",
+  "dataset": {
+    "name": "RetailRocket",
+    "test_set_size": 1250856,
+    "test_set_buyers": 227,
+    "split_protocol": "Temporal point-in-time split: Train/Val obs < 2015-08-15 (target Aug 15-31); Test obs < 2015-09-01 (target >= 2015-09-01)",
+    "train_set_size": 876306,
+    "train_set_buyers": 179,
+    "validation_set_size": 219077,
+    "validation_set_buyers": 45
+  },
+  "engagement_model": {
+    "champion": "XGBoost",
+    "decision_threshold_calibrated": 0.0099,
+    "decision_threshold_raw": 0.98,
+    "scale_pos_weight": 4894.5642,
+    "performance": {
+      "model": "XGBoost",
+      "accuracy": 0.9993,
+      "precision": 0.0437,
+      "recall": 0.1322,
+      "f1": 0.0657,
+      "rocAuc": 0.7581,
+      "averagePrecision": 0.02,
+      "threshold": 0.0099,
+      "brierRaw": 0.129546,
+      "brierCalibrated": 0.000181,
+      "logLoss": 0.001545
+    },
+    "cross_validation": {
+      "model": "XGBoost",
+      "folds": 5,
+      "foldAuc": [
+        0.8412,
+        0.7803,
+        0.7009,
+        0.7883,
+        0.7367
+      ],
+      "mean_auc": 0.7695,
+      "std_auc": 0.0478,
+      "meanAuc": 0.7695,
+      "stdAuc": 0.0478
+    },
+    "heuristic_baseline": {
+      "label": "Heuristic (addtocart > 0 in observation window)",
+      "rule": "cart_rate_flag == 1 (addtocart > 0 in observation window)",
+      "accuracy": 0.9731,
+      "precision": 0.0027,
+      "recall": 0.4053,
+      "f1": 0.0054,
+      "rocAuc": 0.6893,
+      "prAuc": 0.0012
+    },
+    "model_comparison": [
+      {
+        "model": "XGBoost",
+        "rocAuc": 0.7581,
+        "prAuc": 0.02,
+        "accuracy": 0.9993,
+        "precision": 0.0437,
+        "recall": 0.1322,
+        "f1": 0.0657,
+        "avgPrecision": 0.02,
+        "threshold": 0.0099,
+        "champion": true,
+        "status": "Champion (Temporal)"
+      },
+      {
+        "model": "Gradient Boosting",
+        "rocAuc": 0.6971,
+        "prAuc": 0.0196,
+        "accuracy": 0.9998,
+        "precision": 0.2308,
+        "recall": 0.0529,
+        "f1": 0.086,
+        "avgPrecision": 0.0196,
+        "threshold": 0.5,
+        "champion": false,
+        "status": "Evaluated"
+      },
+      {
+        "model": "Random Forest",
+        "rocAuc": 0.6994,
+        "prAuc": 0.0251,
+        "accuracy": 0.9994,
+        "precision": 0.0323,
+        "recall": 0.0881,
+        "f1": 0.0473,
+        "avgPrecision": 0.0251,
+        "threshold": 0.96,
+        "champion": false,
+        "status": "Evaluated"
+      },
+      {
+        "model": "Logistic Regression",
+        "rocAuc": 0.7671,
+        "prAuc": 0.0237,
+        "accuracy": 0.9986,
+        "precision": 0.0222,
+        "recall": 0.1586,
+        "f1": 0.039,
+        "avgPrecision": 0.0237,
+        "threshold": 0.98,
+        "champion": false,
+        "status": "Baseline"
+      }
+    ],
+    "feature_importance": [
+      {
+        "feature": "Engagement Score",
+        "value": 0.4386
+      },
+      {
+        "feature": "Engagement Percentile",
+        "value": 0.1984
+      },
+      {
+        "feature": "Cart Activity Flag",
+        "value": 0.1428
+      },
+      {
+        "feature": "Total Pre-Purchase Events",
+        "value": 0.1123
+      },
+      {
+        "feature": "Total Views (total_views)",
+        "value": 0.0394
+      },
+      {
+        "feature": "Cart Additions (total_addtocarts)",
+        "value": 0.0331
+      },
+      {
+        "feature": "View-to-Cart Rate",
+        "value": 0.0199
+      },
+      {
+        "feature": "Activity Ratio",
+        "value": 0.0156
+      }
+    ],
+    "previous_lifetime_split": {
+      "split_type": "random_70_15_15_lifetime_leakage",
+      "test_set_size": 211137,
+      "test_set_buyers": 1758,
+      "xgboost": {
+        "model": "XGBoost",
+        "accuracy": 0.9824,
+        "precision": 0.3047,
+        "recall": 0.8726,
+        "f1": 0.4516,
+        "rocAuc": 0.974,
+        "averagePrecision": 0.3779,
+        "threshold": 0.97
+      },
+      "heuristic_baseline": {
+        "label": "Heuristic (cart > 0)",
+        "precision": 0.2822,
+        "recall": 0.9073,
+        "f1": 0.4305
+      }
+    },
+    "model_name": "XGBoost V2 (Temporal Point-in-Time)",
+    "champion_metrics": {
+      "rocAuc": 0.7581,
+      "prAuc": 0.02,
+      "accuracy": 0.9993,
+      "precision": 0.0437,
+      "recall": 0.1322,
+      "f1": 0.0657,
+      "averagePrecision": 0.02,
+      "threshold": 0.0099,
+      "threshold_raw": 0.98,
+      "scale_pos_weight": 4894.5642,
+      "brier_raw": 0.129546,
+      "brier_calibrated": 0.000181,
+      "log_loss": 0.001545
+    }
+  },
+  "recommender_model": {
+    "evaluation_split": "Temporal Holdout (May-Aug 2015 train, Sep 2015 test transactions)",
+    "evaluation": {
+      "precisionAt10": 0.0035,
+      "recallAt10": 0.0228,
+      "ndcgAt10": 0.0177,
+      "hitRateAt10": 0.0341,
+      "coverage": 0.0015,
+      "customersEvaluated": 1290,
+      "customersWithPreHistory": 98,
+      "customersWithCollabSignal": 98,
+      "totalHits": 44,
+      "baselineHitRateAt10": 0.0302,
+      "baselinePrecisionAt10": 0.003,
+      "upliftPct": 12.9
+    },
+    "source_mix": [
+      {
+        "source": "Collaborative",
+        "pct": 47.5
+      },
+      {
+        "source": "Segment-aware",
+        "pct": 21.3
+      },
+      {
+        "source": "Popularity",
+        "pct": 31.2
+      }
+    ],
+    "scale": {
+      "customersServed": 1000,
+      "uniqueItemsRecommended": 2047,
+      "totalRecommendationRows": 10000
+    },
+    "insight": {
+      "label": "Recommender Lift",
+      "text": "Hybrid recommender beats the popularity baseline by +12.9% HitRate@10 (0.0341 vs 0.0302).",
+      "pct": "+12.9%"
+    }
+  },
+  "pipeline_steps": [
+    {
+      "step": "RetailRocket",
+      "detail": "2.75M raw events across views, cart adds, and purchases."
+    },
+    {
+      "step": "Digital Twin",
+      "detail": "1.4M behavioral profiles engineered per visitor."
+    },
+    {
+      "step": "Segmentation",
+      "detail": "5 behavioral segments from engagement + purchase patterns."
+    },
+    {
+      "step": "Prediction",
+      "detail": "Temporal point-in-time XGBoost model scores future buy probability."
+    },
+    {
+      "step": "Recommendation",
+      "detail": "Hybrid engine blends collaborative, segment, and popularity signals."
+    },
+    {
+      "step": "Simulation",
+      "detail": "What-if journey simulation over the trained twin population."
+    },
+    {
+      "step": "Dashboard",
+      "detail": "Live analytics served from the real dataset, end to end."
+    }
+  ],
+  "research_findings": {
+    "contribution": "Generated 1.4 million behavioral digital twins from real-world RetailRocket interactions and evaluated a temporal point-in-time XGBoost model on future-purchase outcomes.",
+    "limitation": "RetailRocket provides anonymous product identifiers, limiting product-level explainability, and September purchase volume (2,369 transactions) is thin for recommender evaluation.",
+    "futureWork": "Integrate transformer-based sequential recommendation models, extend the temporal holdout window, and add continual learning as new events arrive."
+  }
+}

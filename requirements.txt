@@ -1,0 +1,22 @@
+# Retail Digital Twin — Python dependencies
+# Install:  pip install -r requirements.txt
+
+# --- Backend API (Flask) ---
+flask
+flask-cors
+
+# --- Data & ML pipeline ---
+pandas
+numpy
+scikit-learn
+xgboost
+
+# --- Notebooks / EDA ---
+matplotlib
+seaborn
+jupyter
+ipykernel
+
+# --- Legacy Streamlit prototype (frontend_streamlit_OLD) ---
+streamlit
+plotly

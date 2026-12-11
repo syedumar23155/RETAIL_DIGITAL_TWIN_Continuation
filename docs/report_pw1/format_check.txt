@@ -1,0 +1,32 @@
+PW-I DOCX format check: PASS
+Abstract word count: 252 (required 250-300)
+Section 1: A4=PASS, 1-inch margins=PASS
+Section 1: page numbering=lowerRoman (expected lowerRoman)
+Section 1: one page-number field=PASS
+Section 2: A4=PASS, 1-inch margins=PASS
+Section 2: page numbering=decimal (expected decimal)
+Section 2: one page-number field=PASS
+Section 2: footer independent from front matter=PASS
+Explicit Times New Roman runs: PASS
+Paragraph line spacing 1.5: PASS
+Title page and certificate typography: PASS
+Title-page student lines: PASS
+Chapter headings: 6/6 present
+Required template subheadings: PASS
+Chapter heading size 16 pt: PASS
+Subheading sizes 14/12 pt: PASS
+Caption size 9 pt: PASS
+Caption format: 8 captions, PASS
+Removed figures: 0 figures remaining
+Zero body images/diagrams: PASS
+List of Tables captions match body: PASS
+Caption placement: PASS
+Numeric table-cell alignment: PASS
+Text table-cell alignment: PASS
+Removed internship and unverified-implementation claims: PASS
+TOC entries/fields present: PASS (39 entries)
+Front-matter page references: PASS
+TOC & List-of-tables page-reference fields: 47/47
+IEEE citation/reference matching: PASS
+Page-reference fields: present; rendered pagination verified after LibreOffice PDF export.
+Planning-only scope: literature survey, design decisions, technologies, and phased roadmap; zero figures and zero implementation claims.

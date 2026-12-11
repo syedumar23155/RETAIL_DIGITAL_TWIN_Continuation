@@ -1,0 +1,111 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Retail Digital Twin API",
+    "version": "3.0.0",
+    "description": "Stateful customer digital twin, leakage-free temporal engagement prediction, hybrid cross-channel recommendations, Markov counterfactual journey simulator, and omnichannel event streaming API."
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health check",
+        "responses": { "200": { "description": "Service healthy" } }
+      }
+    },
+    "/api/openapi.json": {
+      "get": {
+        "summary": "OpenAPI 3.0 specification",
+        "responses": { "200": { "description": "OpenAPI JSON" } }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "summary": "Authenticate admin and obtain HMAC-SHA256 Bearer token",
+        "responses": {
+          "200": { "description": "Token issued" },
+          "401": { "description": "Invalid credentials" }
+        }
+      }
+    },
+    "/api/overview": {
+      "get": {
+        "summary": "Executive overview KPIs, funnel, segments, and trending items",
+        "responses": { "200": { "description": "Overview payload" } }
+      }
+    },
+    "/api/twin/{visitorId}": {
+      "get": {
+        "summary": "Customer digital twin dossier, radar traits, timeline, and recommendations",
+        "parameters": [{ "name": "visitorId", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Twin dossier" }, "404": { "description": "Customer not found" } }
+      }
+    },
+    "/api/twin/{visitorId}/state": {
+      "get": {
+        "summary": "Live stateful twin vector S_t = <I, M, C, J, P>",
+        "parameters": [{ "name": "visitorId", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "State vector" } }
+      }
+    },
+    "/api/twin/{visitorId}/event": {
+      "post": {
+        "summary": "Apply omnichannel event e_t to mutate twin state S_(t+1) = U(S_t, e_t) and persist to SQLite",
+        "parameters": [{ "name": "visitorId", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Mutated state" } }
+      }
+    },
+    "/api/twin/{visitorId}/reset": {
+      "post": {
+        "summary": "Reset twin state to empirical DuckDB baseline and clear SQLite override",
+        "parameters": [{ "name": "visitorId", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Baseline state restored" } }
+      }
+    },
+    "/api/cohort/options": {
+      "get": { "summary": "Available cohort filter dimensions", "responses": { "200": { "description": "Options" } } }
+    },
+    "/api/cohort": {
+      "get": { "summary": "Filter 1.41M digital twins via DuckDB", "responses": { "200": { "description": "Cohort summary" } } }
+    },
+    "/api/prediction/{visitorId}": {
+      "get": {
+        "summary": "Temporal XGBoost V2 engagement prediction and feature breakdown",
+        "parameters": [{ "name": "visitorId", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Prediction payload" } }
+      }
+    },
+    "/api/recommendations/{visitorId}": {
+      "get": {
+        "summary": "Context-aware hybrid cross-channel recommendations",
+        "parameters": [{ "name": "visitorId", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Ranked recommendations" } }
+      }
+    },
+    "/api/simulator/{visitorId}/journey": {
+      "post": {
+        "summary": "Run Markov Monte Carlo journey simulation with 95% Wilson CI",
+        "parameters": [{ "name": "visitorId", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Monte Carlo distribution" } }
+      }
+    },
+    "/api/simulator/{visitorId}/interventions": {
+      "get": {
+        "summary": "Compare baseline vs counterfactual policy interventions with 95% CIs",
+        "parameters": [{ "name": "visitorId", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Policy comparison" } }
+      }
+    },
+    "/api/events/ingest": {
+      "post": { "summary": "Ingest unified omnichannel event into pipeline and SQLite log", "responses": { "200": { "description": "Processed event" } } }
+    },
+    "/api/events/recent": {
+      "get": { "summary": "Retrieve recent observed and synthetic events", "responses": { "200": { "description": "Event buffer" } } }
+    },
+    "/api/stream/events": {
+      "get": { "summary": "Server-Sent Events (SSE) live event stream", "responses": { "200": { "description": "SSE stream" } } }
+    },
+    "/api/research": {
+      "get": { "summary": "Model Observatory temporal benchmarks and live dataset statistics", "responses": { "200": { "description": "Research payload" } } }
+    }
+  }
+}
