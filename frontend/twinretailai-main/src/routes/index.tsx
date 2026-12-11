@@ -104,6 +104,12 @@ function ExecutiveOverview() {
   } = data;
 
   const maxMatrixValue = Math.max(...segmentClvMatrix.values.flat(), 1);
+  const topSegment = segments.length
+    ? segments.reduce((largest, segment) => (segment.value > largest.value ? segment : largest))
+    : null;
+  const champion = research?.modelComparison.find((model) => model.champion);
+  const predictedShare =
+    kpis.totalCustomers > 0 ? (kpis.predictedBuyers / kpis.totalCustomers) * 100 : 0;
 
   // Clean, deliberate chart palette
   const TEAL_COLOR = "#0f766e";
@@ -117,8 +123,8 @@ function ExecutiveOverview() {
       {/* Page Header */}
       <PageHeader
         eyebrow="Executive Intelligence Overview"
-        title="Customer Digital Twin Portfolio & Engagement Analytics"
-        description={`${kpis.totalCustomers.toLocaleString()} unique customer digital twins synthesized from 2,756,101 historical RetailRocket events. Purchase intent uses temporal point-in-time XGBoost features.`}
+        title="Retail Portfolio Command Center"
+        description={`${kpis.totalCustomers.toLocaleString()} customer twins. ${topSegment?.name ?? "No segment"} is the largest cohort at ${topSegment?.pct ?? 0}%; ${predictedShare.toFixed(2)}% are currently classified as probable buyers.`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <ProvenanceBadge type="OBSERVED" />
@@ -364,7 +370,9 @@ function ExecutiveOverview() {
           </div>
           <div className="mt-2 text-[11px] text-muted-foreground flex justify-between border-t border-border pt-2">
             <span>Overall Visitor-to-Buyer Conversion:</span>
-            <span className="font-mono font-semibold text-foreground">0.83%</span>
+            <span className="font-mono font-semibold text-foreground">
+              {kpis.conversionRate.toFixed(3)}%
+            </span>
           </div>
         </GlassCard>
 
@@ -443,7 +451,9 @@ function ExecutiveOverview() {
           </div>
           <div className="mt-1 text-[11px] text-muted-foreground flex justify-between border-t border-border pt-1.5">
             <span>F1 Decision Threshold:</span>
-            <span className="font-mono font-semibold text-foreground">21.35%</span>
+            <span className="font-mono font-semibold text-foreground">
+              {champion ? `${champion.threshold.toFixed(2)}%` : "Pending"}
+            </span>
           </div>
         </GlassCard>
       </div>

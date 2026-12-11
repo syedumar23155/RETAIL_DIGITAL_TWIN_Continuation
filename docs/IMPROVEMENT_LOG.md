@@ -46,3 +46,31 @@
 
 - Main route bundle requires a follow-up code-splitting pass.
 - Lighthouse and route scoring remain to be measured in later cycles.
+
+## Cycle 2 - Executive Command Center
+
+### Changes
+
+- Reframed the executive route as a portfolio command center.
+- Replaced hardcoded funnel conversion and decision-threshold values with overview/research API values.
+- Added a computed portfolio headline from the largest live segment and predicted-customer share.
+- Retained the real-data funnel, segment, score histogram, CLV matrix, abandoned-cart, and catalog-velocity visualizations.
+
+### Evidence
+
+- Backend integration: 8 passed.
+- Frontend lint: 0 warnings, 0 errors.
+- Frontend build: passed.
+- Playwright screenshots: `docs/baseline/screenshots/cycle-2-{360,768,1440}-overview.png`.
+
+### Rubric
+
+- Hierarchy 8/10
+- Typography 8/10
+- Color/contrast 8/10
+- Motion 7/10 (computed transitions are present, but no count-up choreography yet)
+- Data-viz clarity 8/10
+- Originality 8/10
+- Polish 8/10
+
+Motion remains below 8; Cycle 3 must add purposeful transitions or count-ups.
