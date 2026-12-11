@@ -4,7 +4,7 @@ Score = Alignment (0-5) + Visible Wow (0-5) + Credibility (0-5), divided by Effo
 
 | Rank | Gap | Evidence | Alignment | Wow | Credibility | Effort | Score |
 |---|---|---|---:|---:|---:|---:|---:|
-| 1 | Fix frontend formatting/lint debt | 59 Prettier errors, 8 warnings | 3 | 2 | 5 | 2 | 5.0 |
+| 1 | Fix frontend formatting/lint debt | Cycle 1: 59 Prettier errors resolved; lint now reports 0 findings | 3 | 2 | 5 | 2 | 5.0 |
 | 2 | Reduce initial bundle size | 246.15 kB gzip main chunk; target <=250 kB but warning remains | 4 | 3 | 4 | 3 | 3.7 |
 | 3 | Make claims method-specific everywhere | UI mixes temporal and historical labels in places | 5 | 2 | 5 | 3 | 4.0 |
 | 4 | Add Lighthouse route baseline | No route Lighthouse evidence | 4 | 3 | 5 | 3 | 4.0 |

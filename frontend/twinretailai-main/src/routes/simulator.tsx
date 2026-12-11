@@ -695,7 +695,8 @@ function JourneySimulator() {
                     simulated journeys transacted
                     {mcQuery.data.metrics.ciLow != null && mcQuery.data.metrics.ciHigh != null && (
                       <span className="block font-mono text-[11px] text-emerald-800 mt-0.5">
-                        95% CI: [{(mcQuery.data.metrics.ciLow * 100).toFixed(1)}%, {(mcQuery.data.metrics.ciHigh * 100).toFixed(1)}%]
+                        95% CI: [{(mcQuery.data.metrics.ciLow * 100).toFixed(1)}%,{" "}
+                        {(mcQuery.data.metrics.ciHigh * 100).toFixed(1)}%]
                       </span>
                     )}
                   </span>
@@ -749,63 +750,215 @@ function JourneySimulator() {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-border/60">
-                          {Object.entries(mcQuery.data.transitionMatrix).map(([fromSt, targets]) => (
-                            <tr key={fromSt} className="hover:bg-slate-50/70">
-                              <td className="py-2 px-2.5 font-mono font-semibold text-slate-800">
-                                {fromSt}
-                              </td>
-                              {["view", "addtocart", "transaction", "session_end"].map((toSt) => {
-                                const p = targets[toSt] ?? 0;
-                                return (
-                                  <td
-                                    key={toSt}
-                                    className={`py-2 px-2 text-right font-mono ${
-                                      p >= 0.3
-                                        ? "font-bold text-teal-800 bg-teal-50/50"
-                                        : p > 0
-                                          ? "text-slate-700"
-                                          : "text-slate-300"
-                                    }`}
-                                  >
-                                    {(p * 100).toFixed(1)}%
-                                  </td>
-                                );
-                              })}
-                            </tr>
-                          ))}
+                          {Object.entries(mcQuery.data.transitionMatrix).map(
+                            ([fromSt, targets]) => (
+                              <tr key={fromSt} className="hover:bg-slate-50/70">
+                                <td className="py-2 px-2.5 font-mono font-semibold text-slate-800">
+                                  {fromSt}
+                                </td>
+                                {["view", "addtocart", "transaction", "session_end"].map((toSt) => {
+                                  const p = targets[toSt] ?? 0;
+                                  return (
+                                    <td
+                                      key={toSt}
+                                      className={`py-2 px-2 text-right font-mono ${
+                                        p >= 0.3
+                                          ? "font-bold text-teal-800 bg-teal-50/50"
+                                          : p > 0
+                                            ? "text-slate-700"
+                                            : "text-slate-300"
+                                      }`}
+                                    >
+                                      {(p * 100).toFixed(1)}%
+                                    </td>
+                                  );
+                                })}
+                              </tr>
+                            ),
+                          )}
                         </tbody>
                       </table>
                     </div>
                     <div className="p-3 rounded-md border border-border bg-slate-50/60">
                       <svg viewBox="0 0 360 170" className="w-full h-40">
                         <defs>
-                          <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                          <marker
+                            id="arrow"
+                            markerWidth="6"
+                            markerHeight="6"
+                            refX="5"
+                            refY="3"
+                            orient="auto"
+                          >
                             <path d="M0,0 L6,3 L0,6 Z" fill="#0f766e" />
                           </marker>
                         </defs>
-                        <line x1="85" y1="50" x2="145" y2="50" stroke="#0f766e" strokeWidth="2" markerEnd="url(#arrow)" />
-                        <line x1="215" y1="50" x2="275" y2="50" stroke="#059669" strokeWidth="2" markerEnd="url(#arrow)" />
-                        <line x1="55" y1="70" x2="145" y2="125" stroke="#dc2626" strokeWidth="1.5" strokeDasharray="4,2" markerEnd="url(#arrow)" />
-                        <line x1="180" y1="70" x2="180" y2="115" stroke="#dc2626" strokeWidth="1.5" strokeDasharray="4,2" markerEnd="url(#arrow)" />
-                        <rect x="15" y="30" width="70" height="40" rx="6" fill="#ffffff" stroke="#0f766e" strokeWidth="1.5" />
-                        <text x="50" y="54" textAnchor="middle" fontSize="11" fontWeight="600" fill="#0f172a">view</text>
-                        <rect x="145" y="30" width="70" height="40" rx="6" fill="#f0fdfa" stroke="#0f766e" strokeWidth="1.5" />
-                        <text x="180" y="54" textAnchor="middle" fontSize="11" fontWeight="600" fill="#134e4a">addtocart</text>
-                        <rect x="275" y="30" width="75" height="40" rx="6" fill="#ecfdf5" stroke="#059669" strokeWidth="1.5" />
-                        <text x="312" y="54" textAnchor="middle" fontSize="11" fontWeight="600" fill="#065f46">transaction</text>
-                        <rect x="135" y="120" width="90" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" strokeWidth="1.5" />
-                        <text x="180" y="142" textAnchor="middle" fontSize="11" fontWeight="600" fill="#991b1b">session_end</text>
-                        <text x="115" y="42" textAnchor="middle" fontSize="9" fill="#0f766e" fontFamily="monospace">
+                        <line
+                          x1="85"
+                          y1="50"
+                          x2="145"
+                          y2="50"
+                          stroke="#0f766e"
+                          strokeWidth="2"
+                          markerEnd="url(#arrow)"
+                        />
+                        <line
+                          x1="215"
+                          y1="50"
+                          x2="275"
+                          y2="50"
+                          stroke="#059669"
+                          strokeWidth="2"
+                          markerEnd="url(#arrow)"
+                        />
+                        <line
+                          x1="55"
+                          y1="70"
+                          x2="145"
+                          y2="125"
+                          stroke="#dc2626"
+                          strokeWidth="1.5"
+                          strokeDasharray="4,2"
+                          markerEnd="url(#arrow)"
+                        />
+                        <line
+                          x1="180"
+                          y1="70"
+                          x2="180"
+                          y2="115"
+                          stroke="#dc2626"
+                          strokeWidth="1.5"
+                          strokeDasharray="4,2"
+                          markerEnd="url(#arrow)"
+                        />
+                        <rect
+                          x="15"
+                          y="30"
+                          width="70"
+                          height="40"
+                          rx="6"
+                          fill="#ffffff"
+                          stroke="#0f766e"
+                          strokeWidth="1.5"
+                        />
+                        <text
+                          x="50"
+                          y="54"
+                          textAnchor="middle"
+                          fontSize="11"
+                          fontWeight="600"
+                          fill="#0f172a"
+                        >
+                          view
+                        </text>
+                        <rect
+                          x="145"
+                          y="30"
+                          width="70"
+                          height="40"
+                          rx="6"
+                          fill="#f0fdfa"
+                          stroke="#0f766e"
+                          strokeWidth="1.5"
+                        />
+                        <text
+                          x="180"
+                          y="54"
+                          textAnchor="middle"
+                          fontSize="11"
+                          fontWeight="600"
+                          fill="#134e4a"
+                        >
+                          addtocart
+                        </text>
+                        <rect
+                          x="275"
+                          y="30"
+                          width="75"
+                          height="40"
+                          rx="6"
+                          fill="#ecfdf5"
+                          stroke="#059669"
+                          strokeWidth="1.5"
+                        />
+                        <text
+                          x="312"
+                          y="54"
+                          textAnchor="middle"
+                          fontSize="11"
+                          fontWeight="600"
+                          fill="#065f46"
+                        >
+                          transaction
+                        </text>
+                        <rect
+                          x="135"
+                          y="120"
+                          width="90"
+                          height="36"
+                          rx="6"
+                          fill="#fef2f2"
+                          stroke="#dc2626"
+                          strokeWidth="1.5"
+                        />
+                        <text
+                          x="180"
+                          y="142"
+                          textAnchor="middle"
+                          fontSize="11"
+                          fontWeight="600"
+                          fill="#991b1b"
+                        >
+                          session_end
+                        </text>
+                        <text
+                          x="115"
+                          y="42"
+                          textAnchor="middle"
+                          fontSize="9"
+                          fill="#0f766e"
+                          fontFamily="monospace"
+                        >
                           {((mcQuery.data.transitionMatrix.view?.addtocart ?? 0) * 100).toFixed(1)}%
                         </text>
-                        <text x="245" y="42" textAnchor="middle" fontSize="9" fill="#059669" fontFamily="monospace">
-                          {((mcQuery.data.transitionMatrix.addtocart?.transaction ?? 0) * 100).toFixed(1)}%
+                        <text
+                          x="245"
+                          y="42"
+                          textAnchor="middle"
+                          fontSize="9"
+                          fill="#059669"
+                          fontFamily="monospace"
+                        >
+                          {(
+                            (mcQuery.data.transitionMatrix.addtocart?.transaction ?? 0) * 100
+                          ).toFixed(1)}
+                          %
                         </text>
-                        <text x="88" y="108" textAnchor="middle" fontSize="9" fill="#dc2626" fontFamily="monospace">
-                          {((mcQuery.data.transitionMatrix.view?.session_end ?? 0) * 100).toFixed(1)}%
+                        <text
+                          x="88"
+                          y="108"
+                          textAnchor="middle"
+                          fontSize="9"
+                          fill="#dc2626"
+                          fontFamily="monospace"
+                        >
+                          {((mcQuery.data.transitionMatrix.view?.session_end ?? 0) * 100).toFixed(
+                            1,
+                          )}
+                          %
                         </text>
-                        <text x="202" y="98" textAnchor="middle" fontSize="9" fill="#dc2626" fontFamily="monospace">
-                          {((mcQuery.data.transitionMatrix.addtocart?.session_end ?? 0) * 100).toFixed(1)}%
+                        <text
+                          x="202"
+                          y="98"
+                          textAnchor="middle"
+                          fontSize="9"
+                          fill="#dc2626"
+                          fontFamily="monospace"
+                        >
+                          {(
+                            (mcQuery.data.transitionMatrix.addtocart?.session_end ?? 0) * 100
+                          ).toFixed(1)}
+                          %
                         </text>
                       </svg>
                     </div>
@@ -1067,9 +1220,13 @@ function JourneySimulator() {
                         ? streamEvents.map((e) => ({
                             eventId: String((e.data as Record<string, unknown>)?.eventId ?? e.type),
                             visitorId: (e.data as Record<string, unknown>)?.customerId ?? "—",
-                            event: String((e.data as Record<string, unknown>)?.eventType ?? e.type ?? "EVENT"),
+                            event: String(
+                              (e.data as Record<string, unknown>)?.eventType ?? e.type ?? "EVENT",
+                            ),
                             channel: String((e.data as Record<string, unknown>)?.channel ?? "WEB"),
-                            provenance: String((e.data as Record<string, unknown>)?.provenance ?? "OBSERVED"),
+                            provenance: String(
+                              (e.data as Record<string, unknown>)?.provenance ?? "OBSERVED",
+                            ),
                             itemId: (e.data as Record<string, unknown>)?.itemId,
                           }))
                         : (recentEventsQuery.data?.events ?? []);
@@ -1100,7 +1257,10 @@ function JourneySimulator() {
                           </span>
                         </div>
                         <ProvenanceBadge
-                          type={(evt.provenance as "OBSERVED" | "SYNTHETIC" | "DERIVED" | "SIMULATED") || "OBSERVED"}
+                          type={
+                            (evt.provenance as
+                              "OBSERVED" | "SYNTHETIC" | "DERIVED" | "SIMULATED") || "OBSERVED"
+                          }
                         />
                       </div>
                     ));

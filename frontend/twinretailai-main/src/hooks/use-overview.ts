@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { apiGet } from "@/lib/api";
+import { apiGetValidated } from "@/lib/api";
+import { overviewSchema } from "@/lib/contracts";
 
 export interface OverviewKpis {
   totalCustomers: number;
@@ -27,7 +28,7 @@ export interface OverviewData {
 export function useOverview() {
   return useQuery({
     queryKey: ["overview"],
-    queryFn: () => apiGet<OverviewData>("/api/overview"),
+    queryFn: () => apiGetValidated<OverviewData>("/api/overview", overviewSchema),
     staleTime: 60_000,
   });
 }

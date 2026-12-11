@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiGet, apiPost } from "@/lib/api";
+import { apiGet, apiGetValidated, apiPost } from "@/lib/api";
+import { twinSchema } from "@/lib/contracts";
 
 export interface TwinRadarPoint {
   trait: string;
@@ -120,7 +121,7 @@ export interface TwinStateVector {
 export function useTwin(visitorId: number | null) {
   return useQuery({
     queryKey: ["twin", visitorId],
-    queryFn: () => apiGet<TwinData>(`/api/twin/${visitorId}`),
+    queryFn: () => apiGetValidated<TwinData>(`/api/twin/${visitorId}`, twinSchema),
     enabled: visitorId !== null,
     staleTime: 60_000,
     retry: false,

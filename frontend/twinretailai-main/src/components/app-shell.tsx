@@ -15,8 +15,10 @@ import {
   LogOut,
   Database,
   ArrowRight,
+  Moon,
+  Sun,
 } from "lucide-react";
-import { useState, type ReactNode, type FormEvent } from "react";
+import { useEffect, useState, type ReactNode, type FormEvent } from "react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
 import {
@@ -43,9 +45,28 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchId, setSearchId] = useState("");
+  const [darkMode, setDarkMode] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const stored = localStorage.getItem("rdt_theme");
+    const shouldUseDark =
+      stored === "dark" ||
+      (stored === null && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    setDarkMode(shouldUseDark);
+    document.documentElement.classList.toggle("dark", shouldUseDark);
+  }, []);
+
+  function toggleTheme() {
+    setDarkMode((current) => {
+      const next = !current;
+      document.documentElement.classList.toggle("dark", next);
+      localStorage.setItem("rdt_theme", next ? "dark" : "light");
+      return next;
+    });
+  }
 
   const displayName = user?.name ?? user?.username ?? "Administrator";
   const initials = displayName.slice(0, 2).toUpperCase();
@@ -235,6 +256,15 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             {/* Right: Environment & User Menu */}
             <div className="flex items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="h-8 w-8 grid place-items-center rounded-md border border-border bg-card text-muted-foreground hover:text-foreground"
+                aria-label={darkMode ? "Use light theme" : "Use dark theme"}
+                title={darkMode ? "Use light theme" : "Use dark theme"}
+              >
+                {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
               <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-100 border border-slate-200 text-[11px] text-slate-700">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
                 <span>Historical Analytics</span>

@@ -304,7 +304,10 @@ function ResearchObservatory() {
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <SectionTitle
                 title="Classifier Benchmark Performance"
-                subtitle={testSet.splitProtocol ?? `Temporal test partition (${testSet.size.toLocaleString()} customers, ${testSet.buyers.toLocaleString()} buyers)`}
+                subtitle={
+                  testSet.splitProtocol ??
+                  `Temporal test partition (${testSet.size.toLocaleString()} customers, ${testSet.buyers.toLocaleString()} buyers)`
+                }
               />
               <Chip tone="emerald">
                 <Award className="w-3.5 h-3.5 text-emerald-700" />

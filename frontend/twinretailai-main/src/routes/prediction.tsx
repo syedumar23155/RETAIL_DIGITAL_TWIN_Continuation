@@ -149,7 +149,9 @@ function PredictionLab() {
             <ProvenanceBadge type="DERIVED" />
             <Chip tone="primary">
               <Brain className="w-3.5 h-3.5" />
-              <span>Temporal XGBoost V2 · AUC {data?.modelPerformance.rocAuc?.toFixed(4) ?? "Pending"}</span>
+              <span>
+                Temporal XGBoost V2 · AUC {data?.modelPerformance.rocAuc?.toFixed(4) ?? "Pending"}
+              </span>
             </Chip>
           </div>
         }

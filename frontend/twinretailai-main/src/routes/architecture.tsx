@@ -298,8 +298,8 @@ function SystemArchitecture() {
               <span>Temporal Validation Active</span>
             </div>
             <p className="text-muted-foreground leading-relaxed">
-              The live model uses observation windows ending before future transaction targets.
-              The original random lifetime split remains archived only for historical comparison.
+              The live model uses observation windows ending before future transaction targets. The
+              original random lifetime split remains archived only for historical comparison.
             </p>
           </div>
           <div className="p-3.5 rounded-md border border-border bg-slate-50/50 space-y-1.5">

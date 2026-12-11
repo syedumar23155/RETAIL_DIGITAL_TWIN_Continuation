@@ -188,7 +188,10 @@ function ExecutiveOverview() {
         />
         <StatCard
           label="Model ROC-AUC"
-          value={research?.modelComparison.find((model) => model.champion)?.rocAuc.toFixed(4) ?? "Pending"}
+          value={
+            research?.modelComparison.find((model) => model.champion)?.rocAuc.toFixed(4) ??
+            "Pending"
+          }
           hint="Temporal point-in-time XGBoost evaluation"
           icon={Sparkles}
           accent="emerald"

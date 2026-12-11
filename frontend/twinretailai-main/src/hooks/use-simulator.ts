@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
-import { apiGet, apiPost } from "@/lib/api";
+import { apiGet, apiPost, apiPostValidated } from "@/lib/api";
+import { simulatorSchema } from "@/lib/contracts";
 
 /** The 8 leakage-free features the XGBoost V2 model actually consumes. */
 export interface ScenarioFeatures {
@@ -243,7 +244,12 @@ export function useSimulatorSamples() {
 export function useScenario(visitorId: number | null, scenario: ScenarioInput | null) {
   return useQuery({
     queryKey: ["simulator", visitorId, scenario ? JSON.stringify(scenario.channels) : "base"],
-    queryFn: () => apiPost<SimulatorData>(`/api/simulator/${visitorId}`, scenario ?? {}),
+    queryFn: () =>
+      apiPostValidated<SimulatorData>(
+        `/api/simulator/${visitorId}`,
+        scenario ?? {},
+        simulatorSchema,
+      ),
     enabled: visitorId !== null,
     placeholderData: keepPreviousData,
     retry: false,
