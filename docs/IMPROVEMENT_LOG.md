@@ -100,3 +100,29 @@ Motion remains below 8; Cycle 3 must add purposeful transitions or count-ups.
 - Data-viz clarity 9/10
 - Originality 8/10
 - Polish 8/10
+
+## Cycle 4 - Digital Twin Explorer
+
+### Changes
+
+- Replaced five static representative customer presets and the default twin ID with real `/api/simulator/samples` customers.
+- Derived the event-injection item ID from the selected twin's live recommendations instead of a fixed example.
+- Added live state confidence to the purchase-intent dossier.
+- Preserved real radar traits, feature importance, timeline, state vector, mutation controls, and hybrid recommendations.
+
+### Evidence
+
+- Backend integration: 8 passed.
+- Frontend lint: 0 warnings, 0 errors.
+- Frontend build: passed.
+- Playwright screenshots: `docs/baseline/screenshots/cycle-4-{360,768,1440}-twin.png`.
+
+### Rubric
+
+- Hierarchy 9/10
+- Typography 9/10
+- Color/contrast 8/10
+- Motion 8/10
+- Data-viz clarity 9/10
+- Originality 9/10
+- Polish 9/10

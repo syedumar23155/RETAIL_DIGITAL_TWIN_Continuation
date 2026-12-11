@@ -43,6 +43,7 @@ import {
   tooltipStyle,
 } from "@/components/premium";
 import { useTwin, useTwinState, useApplyTwinEvent, useResetTwin } from "@/hooks/use-twin";
+import { useSimulatorSamples } from "@/hooks/use-simulator";
 
 export const Route = createFileRoute("/twin")({
   validateSearch: (search: Record<string, unknown>): { id?: number } => {
@@ -52,39 +53,6 @@ export const Route = createFileRoute("/twin")({
   },
   component: TwinExplorer,
 });
-
-const REPRESENTATIVE_CUSTOMERS = [
-  {
-    id: 1150086,
-    segment: "Power Buyer",
-    description: "High interaction volume & repeat purchases",
-    icon: Sparkles,
-  },
-  {
-    id: 1150114,
-    segment: "Passive Visitor",
-    description: "Single session browse with zero cart actions",
-    icon: Eye,
-  },
-  {
-    id: 719708,
-    segment: "Engaged Browser",
-    description: "High-intent carting with abandoned checkout",
-    icon: ShoppingCart,
-  },
-  {
-    id: 1032742,
-    segment: "Engaged Browser",
-    description: "Multiple active carts across sessions",
-    icon: ShoppingCart,
-  },
-  {
-    id: 371257,
-    segment: "Engaged Browser",
-    description: "Exploratory browsing with deep catalog reach",
-    icon: ShoppingCart,
-  },
-];
 
 function formatPercent(value: number) {
   const pct = value * 100;
@@ -114,8 +82,9 @@ function eventIcon(event: string) {
 
 function TwinExplorer() {
   const { id: searchId } = Route.useSearch();
-  const [q, setQ] = useState(searchId ? `C-${searchId}` : "C-1150086");
-  const [selectedVisitorId, setSelectedVisitorId] = useState<number | null>(searchId ?? 1150086);
+  const [q, setQ] = useState(searchId ? `C-${searchId}` : "");
+  const [selectedVisitorId, setSelectedVisitorId] = useState<number | null>(searchId ?? null);
+  const samples = useSimulatorSamples();
 
   useEffect(() => {
     if (searchId) {
@@ -124,6 +93,14 @@ function TwinExplorer() {
     }
   }, [searchId]);
 
+  useEffect(() => {
+    if (selectedVisitorId == null && samples.data?.samples.length) {
+      const first = samples.data.samples[0];
+      setSelectedVisitorId(first.rawId);
+      setQ(`C-${first.rawId}`);
+    }
+  }, [samples.data, selectedVisitorId]);
+
   const { data, isLoading, isError, error } = useTwin(selectedVisitorId);
   const { data: twinStateData } = useTwinState(selectedVisitorId);
   const applyEventMutation = useApplyTwinEvent(selectedVisitorId);
@@ -131,7 +108,13 @@ function TwinExplorer() {
 
   const [simChannel, setSimChannel] = useState("mobile");
   const [simEvent, setSimEvent] = useState("addtocart");
-  const [simItemId, setSimItemId] = useState("465522");
+  const [simItemId, setSimItemId] = useState("");
+
+  useEffect(() => {
+    if (!simItemId && data?.recommendations[0]?.itemId) {
+      setSimItemId(data.recommendations[0].itemId.replace(/^ITEM-/i, ""));
+    }
+  }, [data, simItemId]);
 
   const handleResolveTwin = () => {
     const rawId = q.trim().replace(/^C-/i, "");
@@ -197,7 +180,7 @@ function TwinExplorer() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={handleSearchKeyDown}
-            placeholder="Search visitor ID (e.g. 1150086, 719708)..."
+            placeholder="Search any visitor ID..."
             aria-label="Visitor ID"
             className="flex-1 bg-transparent px-2 py-1 text-xs sm:text-sm focus:outline-none placeholder:text-muted-foreground"
           />
@@ -220,14 +203,14 @@ function TwinExplorer() {
           </button>
         </GlassCard>
 
-        {/* Verified Sample Presets */}
+        {/* API-derived representative customers */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-          {REPRESENTATIVE_CUSTOMERS.map((c) => {
-            const active = selectedVisitorId === c.id;
+          {samples.data?.samples.map((c) => {
+            const active = selectedVisitorId === c.rawId;
             return (
               <button
-                key={c.id}
-                onClick={() => selectRepresentative(c.id)}
+                key={c.rawId}
+                onClick={() => selectRepresentative(c.rawId)}
                 className={`p-2.5 rounded-md border text-left transition-colors flex items-center gap-2.5 ${
                   active
                     ? "border-teal-700 bg-teal-50/80 shadow-2xs"
@@ -239,12 +222,18 @@ function TwinExplorer() {
                     active ? "bg-teal-800 text-white" : "bg-slate-100 text-slate-700"
                   }`}
                 >
-                  <c.icon className="w-3.5 h-3.5" />
+                  {c.segment.toLowerCase().includes("buyer") ? (
+                    <Sparkles className="w-3.5 h-3.5" />
+                  ) : c.carts > 0 ? (
+                    <ShoppingCart className="w-3.5 h-3.5" />
+                  ) : (
+                    <Eye className="w-3.5 h-3.5" />
+                  )}
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-foreground truncate">{c.segment}</div>
                   <div className="text-[10px] text-muted-foreground font-mono truncate">
-                    C-{c.id}
+                    C-{c.rawId}
                   </div>
                 </div>
               </button>
@@ -455,6 +444,14 @@ function TwinExplorer() {
                       {(data.populationBuyRate * 100).toFixed(2)}%
                     </span>
                   </div>
+                  {twinStateData?.state && (
+                    <div className="flex items-center justify-between p-2 rounded bg-slate-50 border border-slate-200">
+                      <span className="text-slate-600">State Confidence:</span>
+                      <span className="font-mono font-medium text-teal-800">
+                        {(twinStateData.state.prediction.confidence_score * 100).toFixed(1)}%
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -602,7 +599,9 @@ function TwinExplorer() {
                     applyEventMutation.mutate({
                       channel: simChannel,
                       event: simEvent,
-                      itemid: Number(simItemId) || 465522,
+                      ...(Number.isFinite(Number(simItemId)) && Number(simItemId) > 0
+                        ? { itemid: Number(simItemId) }
+                        : {}),
                     })
                   }
                   disabled={applyEventMutation.isPending}
