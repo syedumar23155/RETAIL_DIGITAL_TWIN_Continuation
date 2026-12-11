@@ -126,3 +126,23 @@ Motion remains below 8; Cycle 3 must add purposeful transitions or count-ups.
 - Data-viz clarity 9/10
 - Originality 9/10
 - Polish 9/10
+
+## Cycle 5 M1 - Design System and Shell
+
+### Changes
+
+- Added the Cycle 5 Editorial Retail Observatory design direction.
+- Rebranded the product shell as NEXORA AI.
+- Added shared tooltip-backed provenance badges for Observed, Derived, Predicted, Simulated, Synthetic and Assumed values.
+- Added reduced-motion handling and retained the light/dark OKLCH token foundation.
+
+### Evidence
+
+- Frontend lint: 0 warnings, 0 errors.
+- Frontend build: passed; main client chunk measured 231.09 kB gzip.
+- Backend integration suite: 8 passed.
+- Shell screenshots: `docs/cycle5/screens/m1-shell-{360,768,1440}.png`.
+
+### Status
+
+DONE / Evidence: build, tests, lint and responsive shell screenshots. / Risks: remaining pages still use some repeated card layouts and the initial chunk remains larger than 500 kB before gzip. / Next: replace hardcoded journey matrices and policy assumptions with data/session-trained methodology.

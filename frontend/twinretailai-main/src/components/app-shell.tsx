@@ -121,7 +121,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {(!collapsed || mobileOpen) && (
                 <div className="min-w-0">
                   <div className="text-xs font-bold tracking-tight text-foreground truncate">
-                    Retail Digital Twin
+                    NEXORA AI
                   </div>
                   <div className="text-[10px] text-muted-foreground tracking-wider uppercase">
                     Intelligence Workspace

@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import type { ReactNode, ComponentType } from "react";
 import { ArrowUpRight, ArrowDownRight } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 /** Shared recharts <Tooltip contentStyle={tooltipStyle} /> across all pages. */
 export const tooltipStyle = {
@@ -187,57 +188,64 @@ export function ProvenanceBadge({
   type,
   className,
 }: {
-  type: "OBSERVED" | "DERIVED" | "SIMULATED" | "SYNTHETIC";
+  type: "OBSERVED" | "DERIVED" | "PREDICTED" | "SIMULATED" | "SYNTHETIC" | "ASSUMED";
   className?: string;
 }) {
-  switch (type) {
-    case "OBSERVED":
-      return (
-        <span
-          className={cn(
-            "inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200",
-            className,
-          )}
-          title="Empirical ground-truth event observed in historical RetailRocket data"
-        >
-          OBSERVED
-        </span>
-      );
-    case "DERIVED":
-      return (
-        <span
-          className={cn(
-            "inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold tracking-wider bg-purple-50 text-purple-800 border border-purple-200",
-            className,
-          )}
-          title="Mathematically computed from observed data (e.g. XGBoost calibrated probability, RFM)"
-        >
-          DERIVED
-        </span>
-      );
-    case "SIMULATED":
-      return (
-        <span
-          className={cn(
-            "inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold tracking-wider bg-teal-50 text-teal-800 border border-teal-200",
-            className,
-          )}
-          title="Stochastic simulation outcome or policy projection"
-        >
-          SIMULATED
-        </span>
-      );
-    case "SYNTHETIC":
-      return (
-        <span
-          className={cn(
-            "inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold tracking-wider bg-amber-50 text-amber-800 border border-amber-200",
-            className,
-          )}
-          title="Hypothetical synthetic touchpoint or scenario parameter"
-        >
-          SYNTHETIC
-        </span>
-      );
-  }
+  const definitions: Record<typeof type, { label: string; explanation: string; classes: string }> =
+    {
+      OBSERVED: {
+        label: "Observed",
+        explanation: "Empirically present in the source event/data set.",
+        classes: "bg-emerald-50 text-emerald-800 border-emerald-200",
+      },
+      DERIVED: {
+        label: "Derived",
+        explanation: "Calculated from observed data.",
+        classes: "bg-violet-50 text-violet-800 border-violet-200",
+      },
+      PREDICTED: {
+        label: "Predicted",
+        explanation: "Produced by a trained model, not an observed outcome.",
+        classes: "bg-blue-50 text-blue-800 border-blue-200",
+      },
+      SIMULATED: {
+        label: "Simulated",
+        explanation: "Produced by stochastic scenario or policy simulation.",
+        classes: "bg-teal-50 text-teal-800 border-teal-200",
+      },
+      SYNTHETIC: {
+        label: "Synthetic",
+        explanation: "Hypothetical mobile/store or generated stream data.",
+        classes: "bg-amber-50 text-amber-800 border-amber-200",
+      },
+      ASSUMED: {
+        label: "Assumed",
+        explanation: "Supplied as a scenario parameter, not learned or estimated.",
+        classes: "bg-rose-50 text-rose-800 border-rose-200",
+      },
+    };
+  const definition = definitions[type];
+
+  return (
+    <TooltipProvider delayDuration={300}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span
+            className={cn(
+              "inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-semibold tracking-wider border",
+              definition.classes,
+              className,
+            )}
+            tabIndex={0}
+            aria-label={`${definition.label}: ${definition.explanation}`}
+          >
+            {definition.label}
+          </span>
+        </TooltipTrigger>
+        <TooltipContent side="top" className="max-w-64">
+          {definition.explanation}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
 }

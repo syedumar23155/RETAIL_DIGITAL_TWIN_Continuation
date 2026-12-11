@@ -82,16 +82,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Retail Digital Twin — AI-Powered Customer Journey Simulation" },
+      { title: "NEXORA AI — Retail Intelligence Observatory" },
       {
         name: "description",
         content:
-          "Enterprise AI platform for hyper-personalized retail intelligence: customer digital twins, predictive engagement, and omnichannel journey simulation.",
+          "Customer intelligence, purchase prediction, and scenario analysis for RetailRocket data.",
       },
       { name: "author", content: "Retail Digital Twin Platform" },
       {
         property: "og:title",
-        content: "Retail Digital Twin — AI-Powered Customer Journey Simulation",
+        content: "NEXORA AI — Retail Intelligence Observatory",
       },
       {
         property: "og:description",
