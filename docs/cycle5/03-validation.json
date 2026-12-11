@@ -1,0 +1,50 @@
+{
+  "chronologicalSplit": {
+    "trainCutoff": "2015-09-01",
+    "testEvents": 303710,
+    "testPurchasers": 1290
+  },
+  "sessionSensitivity": {
+    "900": {
+      "Browse": {
+        "Browse": 0.002610252369390362,
+        "Cart": 0.0006002568069881197,
+        "Purchase": 4.2182488193121555e-07,
+        "Exit": 0.9967890689987395
+      },
+      "trainingTransitions": 2433634
+    },
+    "1800": {
+      "Browse": {
+        "Browse": 0.004659044029126091,
+        "Cart": 0.001211056170902762,
+        "Purchase": 4.218238143165315e-07,
+        "Exit": 0.9941294779761568
+      },
+      "trainingTransitions": 2433632
+    },
+    "3600": {
+      "Browse": {
+        "Browse": 0.009288185583170157,
+        "Cart": 0.0020559796781130543,
+        "Purchase": 2.109129747756519e-06,
+        "Exit": 0.988653725608969
+      },
+      "trainingTransitions": 2433623
+    }
+  },
+  "baselineVsConditioned": {
+    "globalBrowseExit": 0.9941294779761568,
+    "engagedBrowserBrowseExit": 0.9835066411969764
+  },
+  "purchaseCalibration": {
+    "brierScore": 0.008294113594491405,
+    "population": 1407580,
+    "buyers": 11719
+  },
+  "limitations": [
+    "The existing simulated matrices are learned from pre-cutoff events, but full held-out path-distance tests remain to be added.",
+    "Checkout and revenue are unavailable in RetailRocket.",
+    "Counterfactual policy effects are assumed, not causal."
+  ]
+}

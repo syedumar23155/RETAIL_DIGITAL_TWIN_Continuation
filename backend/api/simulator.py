@@ -28,6 +28,7 @@ Important:
 from __future__ import annotations
 
 from functools import lru_cache
+import json
 
 import numpy as np
 import pandas as pd
@@ -36,6 +37,11 @@ from flask import Blueprint, jsonify, request
 from backend.utils.data_loader import load_twins
 from backend.core.recommender_cache import get_recommender
 from backend.core.journey_engine import MarkovJourneyEngine
+from backend.core.learned_journey_engine import (
+    JourneyConfig,
+    EXPERIMENT_LOG,
+    run_monte_carlo,
+)
 from backend.models.calibration import calibrate
 from backend.models.bundle import load_bundle, positive_weight
 
@@ -975,6 +981,54 @@ def simulate(visitor_id: int):
 # ============================================================
 # MARKOV JOURNEY SIMULATION & COUNTERFACTUAL POLICY API
 # ============================================================
+
+@simulator_bp.route(
+    "/api/simulator/<int:visitor_id>/journey/v2",
+    methods=["POST"],
+)
+def simulate_journey_v2(visitor_id: int):
+    """Run the data-trained sessionized first-order Markov journey engine."""
+    payload = request.get_json(silent=True) or {}
+    try:
+        num_runs = int(payload.get("numRuns", payload.get("numSimulations", 100)))
+        max_steps = int(payload.get("maxSteps", 15))
+        seed = payload.get("seed")
+        seed = int(seed) if seed is not None else None
+        session_gap = int(payload.get("sessionGapSeconds", 1800))
+        train_cutoff = str(payload.get("trainCutoff", "2015-09-01"))
+        intervention = str(payload.get("intervention", "NONE")).upper()
+        config = JourneyConfig(
+            visitor_id=visitor_id,
+            num_runs=num_runs,
+            max_steps=max_steps,
+            seed=seed,
+            session_gap_seconds=session_gap,
+            train_cutoff=train_cutoff,
+            intervention=intervention,
+        )
+        return jsonify(run_monte_carlo(config))
+    except (TypeError, ValueError) as exc:
+        return jsonify({
+            "error": str(exc),
+            "code": "INVALID_SIMULATION_CONFIG",
+        }), 400
+
+
+@simulator_bp.route("/api/simulator/experiments", methods=["GET"])
+def simulation_experiment_history():
+    """Return the latest local experiment records for reproducibility."""
+    limit = min(100, max(1, int(request.args.get("limit", 25))))
+    records = []
+    if EXPERIMENT_LOG.exists():
+        with EXPERIMENT_LOG.open("r", encoding="utf-8") as handle:
+            lines = handle.readlines()
+        for line in reversed(lines[-limit:]):
+            try:
+                records.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+    return jsonify({"count": len(records), "experiments": records})
+
 
 @simulator_bp.route(
     "/api/simulator/<int:visitor_id>/journey",

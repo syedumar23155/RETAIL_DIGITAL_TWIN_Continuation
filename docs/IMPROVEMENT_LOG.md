@@ -146,3 +146,24 @@ Motion remains below 8; Cycle 3 must add purposeful transitions or count-ups.
 ### Status
 
 DONE / Evidence: build, tests, lint and responsive shell screenshots. / Risks: remaining pages still use some repeated card layouts and the initial chunk remains larger than 500 kB before gzip. / Next: replace hardcoded journey matrices and policy assumptions with data/session-trained methodology.
+
+## Cycle 5 M2 - Learned Simulation Engine
+
+### Changes
+
+- Added data-trained, 30-minute-sessionized first-order Markov matrices.
+- Added segment conditioning with population backoff and Laplace smoothing.
+- Added 15/30/60-minute sensitivity support.
+- Added reproducible seeds, Wilson confidence intervals, assumed-policy parameters and experiment history.
+- Added `/api/simulator/<visitor>/journey/v2` and `/api/simulator/experiments`.
+
+### Evidence
+
+- Journey methodology and API integration: 6 passed.
+- 100-run benchmark: 0.6343 seconds, 157.6 runs/second.
+- Validation test period: 303,710 events and 1,290 purchasers.
+- Session sensitivity and Brier score recorded in `docs/cycle5/03-validation.md` and JSON.
+
+### Status
+
+DONE / Evidence: unit/API tests, benchmark and validation artifact. / Risks: policy effects remain assumed, and held-out path-distance and dwell-time validation remain open. / Next: rebuild the Journey Simulator around the v2 API flow.

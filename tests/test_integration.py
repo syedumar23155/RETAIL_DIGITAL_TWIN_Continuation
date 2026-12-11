@@ -160,6 +160,32 @@ def test_markov_and_counterfactual_confidence_intervals():
         assert "liftCiLow" in row and "liftCiHigh" in row
 
 
+def test_data_trained_journey_api_and_experiment_history():
+    client = app.test_client()
+    hdr = _auth_headers(client)
+
+    result = client.post(
+        "/api/simulator/1150086/journey/v2",
+        json={
+            "numRuns": 20,
+            "maxSteps": 10,
+            "seed": 2026,
+            "sessionGapSeconds": 1800,
+            "intervention": "NONE",
+        },
+        headers=hdr,
+    )
+    assert result.status_code == 200
+    body = result.get_json()
+    assert body["seed"] == 2026
+    assert body["backoff"] in {"segment-prior", "population-prior"}
+    assert body["metrics"]["confidenceLevel"] == 0.95
+
+    history = client.get("/api/simulator/experiments?limit=5", headers=hdr)
+    assert history.status_code == 200
+    assert history.get_json()["count"] >= 1
+
+
 def test_temporal_evaluation_artifact():
     from backend.models.bundle import load_bundle
     from backend.utils.evaluation_metrics_loader import load_evaluation_metrics
