@@ -49,6 +49,8 @@ Every quantitative claim in `docs/paper/main.tex` traces to this ledger and its 
 | Session gap sensitivity (`Browse->Exit` / `Browse->Cart` / transitions) | `15 min`: `0.669105 / 0.017465 / 2,405,558`; `30 min`: `0.655778 / 0.017312 / 2,390,759`; `60 min`: `0.645929 / 0.017151 / 2,379,351` | `03-validation.json`, `[CL-17]` |
 | Segment conditioning (`30 min`) | Population `Browse->Exit = 0.655778` vs `Engaged Browser = 0.249496` | `03-validation.json`, `[CL-17]` |
 | Seeded MC benchmark (`seed=2026`, `N=100`, `maxSteps=15`) | `0.045734 s` (`2,186.57 paths/s`), `28` converted / `63` abandoned / `9` horizon | `03-validation.json`, `[CL-18]` |
+| Held-out Sep observed vs MC occupancy (`1,800 s`, `201,751` obs sessions vs `2,000` MC) | Observed `{Browse 0.5782, Cart 0.0137, Purchase 0.00301, Exit 0.4051}`, mean len `1.445`; MC `{0.5928, 0.0113, 0.00297, 0.3929}`, mean len `1.526` | `docs/paper/data/paper_metrics.json` (`fig5`) |
+| Assumed policies on `C-1150086` (`Power Buyer`, `N=500`, `seed=2026`) | `NONE` `25.4%` (`[21.8, 29.4]`); `RE_ENGAGEMENT` (`ASSUMED`) `26.6%` (`[22.9, 30.6]`); `DISCOVERY` (`ASSUMED`) `32.0%` (`[28.1, 36.2]`); `RECOMMENDATION` (`ASSUMED`) `27.2%` (`[23.5, 31.3]`) | `docs/paper/data/paper_metrics.json` (`fig6`) |
 
 ## 5. Software & Hardware Environment (Observed)
 

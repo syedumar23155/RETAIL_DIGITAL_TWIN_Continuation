@@ -1,0 +1,149 @@
+{
+  "fig1": {
+    "file": "fig1_architecture.pdf",
+    "status": "DONE"
+  },
+  "fig2": {
+    "file": "fig2_leakage_comparison.pdf",
+    "status": "DONE"
+  },
+  "fig3": {
+    "file": "fig3_calibration_reliability.pdf",
+    "status": "DONE",
+    "brierRaw": 0.12954603135585785,
+    "brierCalibrated": 0.0001805573957381927,
+    "rawBins": 10,
+    "calibratedBins": 9
+  },
+  "fig4": {
+    "file": "fig4_markov_transitions.pdf",
+    "status": "DONE",
+    "populationMatrix": {
+      "Browse": {
+        "Browse": 0.32540628531972426,
+        "Cart": 0.01731220996840753,
+        "Purchase": 0.0015035460628137656,
+        "Exit": 0.6557779586490544
+      },
+      "Cart": {
+        "Browse": 0.38452296819787984,
+        "Cart": 0.1637279151943463,
+        "Purchase": 0.1485512367491166,
+        "Exit": 0.30319787985865726
+      },
+      "Purchase": {
+        "Browse": 0.000980392156862745,
+        "Cart": 0.000980392156862745,
+        "Purchase": 0.9970588235294118,
+        "Exit": 0.000980392156862745
+      },
+      "Exit": {
+        "Browse": 0.25,
+        "Cart": 0.25,
+        "Purchase": 0.25,
+        "Exit": 0.25
+      }
+    },
+    "engagedBrowserMatrix": {
+      "Browse": {
+        "Browse": 0.5636729870149176,
+        "Cart": 0.18682315165119406,
+        "Purchase": 7.432789005418503e-06,
+        "Exit": 0.2494964285448829
+      },
+      "Cart": {
+        "Browse": 0.3977309650167876,
+        "Cart": 0.17567421206541753,
+        "Purchase": 2.707678977580418e-05,
+        "Exit": 0.42656774612801907
+      },
+      "Purchase": {
+        "Browse": 0.000980392156862745,
+        "Cart": 0.000980392156862745,
+        "Purchase": 0.9970588235294118,
+        "Exit": 0.000980392156862745
+      },
+      "Exit": {
+        "Browse": 0.25,
+        "Cart": 0.25,
+        "Purchase": 0.25,
+        "Exit": 0.25
+      }
+    }
+  },
+  "fig5": {
+    "file": "fig5_occupancy_validation.pdf",
+    "status": "DONE",
+    "observedSessions": 201751,
+    "observedOccupancy": {
+      "Browse": 0.5782220123121705,
+      "Cart": 0.013716901160068351,
+      "Purchase": 0.003006083112218319,
+      "Exit": 0.40505500341554285
+    },
+    "simulatedOccupancy": {
+      "Browse": 0.5928345209817893,
+      "Cart": 0.011282660332541567,
+      "Purchase": 0.0029691211401425177,
+      "Exit": 0.3929136975455265
+    },
+    "observedMeanLength": 1.4452567769180822,
+    "simulatedMeanLength": 1.526
+  },
+  "fig6": {
+    "file": "fig6_interventions_assumed.pdf",
+    "status": "DONE",
+    "visitorId": 1150086,
+    "segment": "Power Buyer",
+    "numRuns": 500,
+    "seed": 2026,
+    "policies": [
+      {
+        "key": "NONE",
+        "conversionProb": 0.254,
+        "ciLow": 0.2178196276777558,
+        "ciHigh": 0.2939316846394487,
+        "abandoned": 328,
+        "converted": 127,
+        "horizon": 45,
+        "provenance": "DERIVED"
+      },
+      {
+        "key": "RE_ENGAGEMENT",
+        "conversionProb": 0.266,
+        "ciLow": 0.22915976106477493,
+        "ciHigh": 0.3064085604076879,
+        "abandoned": 321,
+        "converted": 133,
+        "horizon": 46,
+        "provenance": "ASSUMED"
+      },
+      {
+        "key": "DISCOVERY",
+        "conversionProb": 0.32,
+        "ciLow": 0.2806170567195024,
+        "ciHigh": 0.3621278059516228,
+        "abandoned": 293,
+        "converted": 160,
+        "horizon": 47,
+        "provenance": "ASSUMED"
+      },
+      {
+        "key": "RECOMMENDATION",
+        "conversionProb": 0.272,
+        "ciLow": 0.2348434449332605,
+        "ciHigh": 0.3126333811168315,
+        "abandoned": 321,
+        "converted": 136,
+        "horizon": 43,
+        "provenance": "ASSUMED"
+      }
+    ]
+  },
+  "tables": [
+    "tab_session_sensitivity.tex",
+    "tab_model_metrics.tex",
+    "tab_feature_ablations.tex",
+    "tab_recommender_metrics.tex"
+  ]
+}
