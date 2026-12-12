@@ -13,3 +13,6 @@
 | 5-fold reference accuracy | 0.9824 | Reference claim; 5-fold CV protocol | Unverified | No Cycle 0 command reproduced this exact claim |
 | 5-fold reference recall | 87.26% | Reference claim; 5-fold CV protocol | Unverified | No Cycle 0 command reproduced this exact claim |
 | MAPIE split-conformal coverage | 90.5248% | 90% confidence; LAC conformity; 1,250,856-row temporal holdout; 227 purchasers | Reproduced | `docs/cycle5/CONFORMAL_PREDICTION.json` |
+| XGBoost vs heuristic ROC-AUC difference (paired bootstrap) | +0.0668 | B=200 paired bootstraps (seed 2026) on 50,000-row stratified temporal sample (227 buyers); 95% CI [+0.0344, +0.0971], p=0.0000 | Reproduced | `docs/cycle5/BOOTSTRAP_AND_RECOMMENDER_RESULTS.json` |
+| XGBoost vs heuristic McNemar (all temporal rows) | 32,838 vs 62 | Exact two-sided McNemar on 1,250,856 temporal holdout rows (calibrated cutoff), p=0.000e+00 | Reproduced | `docs/cycle5/BOOTSTRAP_AND_RECOMMENDER_RESULTS.json` |
+| Temporal recommender vs popularity (seeded) | 0.0326 vs 0.0302 | HitRate@10 on 1,290 Sep-2015 buyers (seed 2026); 95% bootstrap diff CI [-0.0031, +0.0078], McNemar 8 vs 5, p=0.5811 (non-significant) | Reproduced | `docs/cycle5/BOOTSTRAP_AND_RECOMMENDER_RESULTS.json` |

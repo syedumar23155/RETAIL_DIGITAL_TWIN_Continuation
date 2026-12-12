@@ -1,0 +1,150 @@
+{
+  "model": {
+    "protocol": "Temporal point-in-time holdout (obs < 2015-09-01 -> purchase >= 2015-09-01)",
+    "fullHoldoutRows": 1250856,
+    "fullHoldoutBuyers": 227,
+    "bootstrapSampleRows": 50000,
+    "bootstrapSampleBuyers": 227,
+    "bootstraps": 200,
+    "seed": 2026,
+    "fullHoldoutAuc": 0.7581027834723082,
+    "heuristicHoldoutAuc": 0.6892523100877841,
+    "sampleFullAuc": 0.7579145886199999,
+    "sampleHeuristicAuc": 0.6889911918170167,
+    "fullAucBootstrapCi": {
+      "ciLow": 0.7199606375464072,
+      "ciHigh": 0.7933502605756804
+    },
+    "heuristicAucBootstrapCi": {
+      "ciLow": 0.6556317233182343,
+      "ciHigh": 0.7249640465494799
+    },
+    "fullVsHeuristic": {
+      "estimate": 0.06678758961114069,
+      "ciLow": 0.0343623674006487,
+      "ciHigh": 0.09706164875502835,
+      "pTwoSided": 0.0
+    },
+    "pairedMcNemarAllRows": {
+      "modelOnlyCorrect": 32838,
+      "baselineOnlyCorrect": 62,
+      "disagreements": 32900,
+      "pExactTwoSided": 0.0
+    },
+    "pairedMcNemarBuyersOnly": {
+      "modelOnlyCorrect": 0,
+      "baselineOnlyCorrect": 62,
+      "disagreements": 62,
+      "pExactTwoSided": 4.336808689942018e-19
+    },
+    "featureAblations": [
+      {
+        "feature": "total_views",
+        "medianImputedValue": 1.0,
+        "ablatedAuc": 0.7344159665498101,
+        "aucDecrease": 0.023498622070189823,
+        "differenceCiLow": 0.011420537615703434,
+        "differenceCiHigh": 0.04014926074956093,
+        "pTwoSided": 0.0
+      },
+      {
+        "feature": "engagement_score_clean",
+        "medianImputedValue": 1.0,
+        "ablatedAuc": 0.7354128713522388,
+        "aucDecrease": 0.02250171726776118,
+        "differenceCiLow": 0.009679868341426163,
+        "differenceCiHigh": 0.0389214462428404,
+        "pTwoSided": 0.0
+      },
+      {
+        "feature": "total_events_clean",
+        "medianImputedValue": 1.0,
+        "ablatedAuc": 0.7367877476518726,
+        "aucDecrease": 0.021126840968127336,
+        "differenceCiLow": 0.011606518327156395,
+        "differenceCiHigh": 0.034187141482916246,
+        "pTwoSided": 0.0
+      },
+      {
+        "feature": "engagement_percentile_clean",
+        "medianImputedValue": 35.5,
+        "ablatedAuc": 0.7440215140615044,
+        "aucDecrease": 0.013893074558495533,
+        "differenceCiLow": 0.005898790324375453,
+        "differenceCiHigh": 0.025451326670733944,
+        "pTwoSided": 0.0
+      },
+      {
+        "feature": "activity_ratio",
+        "medianImputedValue": 0.0,
+        "ablatedAuc": 0.755854796635757,
+        "aucDecrease": 0.002059791984242887,
+        "differenceCiLow": -0.008493764907964748,
+        "differenceCiHigh": 0.013174832930707519,
+        "pTwoSided": 0.8
+      },
+      {
+        "feature": "cart_rate_flag",
+        "medianImputedValue": 0.0,
+        "ablatedAuc": 0.7568235117831431,
+        "aucDecrease": 0.0010910768368568302,
+        "differenceCiLow": 0.00029172275154692177,
+        "differenceCiHigh": 0.0024208847504385905,
+        "pTwoSided": 0.0
+      },
+      {
+        "feature": "total_addtocarts",
+        "medianImputedValue": 0.0,
+        "ablatedAuc": 0.7600578874787572,
+        "aucDecrease": -0.002143298858757303,
+        "differenceCiLow": -0.011579609177089282,
+        "differenceCiHigh": 0.0024519647432365934,
+        "pTwoSided": 0.41
+      },
+      {
+        "feature": "view_to_cart_rate",
+        "medianImputedValue": 0.0,
+        "ablatedAuc": 0.7637696729052985,
+        "aucDecrease": -0.005855084285298573,
+        "differenceCiLow": -0.014403509300149867,
+        "differenceCiHigh": -0.0007025379316497462,
+        "pTwoSided": 0.0
+      }
+    ]
+  },
+  "recommenderTemporal": {
+    "protocol": "Temporal transaction holdout (train < 2015-09-01, test transactions >= 2015-09-01)",
+    "trainBoundary": "2015-09-01",
+    "testTransactionRows": 2369,
+    "customersEvaluated": 1290,
+    "bootstraps": 1000,
+    "seed": 2026,
+    "hybridHitRateAt10": 0.03255813953488372,
+    "popularityHitRateAt10": 0.030232558139534883,
+    "hybridMRRAt10": 0.02090869939707149,
+    "popularityMRRAt10": 0.019986157253599115,
+    "hybridCatalogCoverage": 0.0014464330535478025,
+    "popularityCatalogCoverage": 4.25421486337589e-05,
+    "hybridMeanRecommendationPopularity": 1641.6562790697676,
+    "popularityMeanRecommendationPopularity": 2007.1,
+    "hitDifferenceBootstrap": {
+      "estimate": 0.002173643410852713,
+      "ciLow": -0.0031007751937984496,
+      "ciHigh": 0.007751937984496124,
+      "pTwoSided": 0.502
+    },
+    "mrrDifferenceBootstrap": {
+      "estimate": 0.0007701359665313146,
+      "ciLow": -0.0037431786021902293,
+      "ciHigh": 0.005212201611910911,
+      "pTwoSided": 0.67
+    },
+    "pairedMcNemarHits": {
+      "modelOnlyCorrect": 8,
+      "baselineOnlyCorrect": 5,
+      "disagreements": 13,
+      "pExactTwoSided": 0.5810546875
+    },
+    "directComparisonWarning": "Separate protocol: do not compare directly with session-based next-session metrics."
+  }
+}
