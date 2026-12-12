@@ -99,11 +99,16 @@ def sessionize_events(
     events: pd.DataFrame,
     gap_seconds: int = 1800,
 ) -> pd.DataFrame:
+    """Sessionize raw RetailRocket events whose ``timestamp`` is epoch milliseconds."""
     if "timestamp" not in events:
         raise ValueError("events require a timestamp column")
+    if gap_seconds <= 0:
+        raise ValueError("gap_seconds must be positive")
 
     data = events.sort_values(["visitorid", "timestamp"]).copy()
-    data["gap_seconds"] = data.groupby("visitorid")["timestamp"].diff().fillna(0)
+    data["gap_seconds"] = (
+        data.groupby("visitorid")["timestamp"].diff().fillna(0) / 1000
+    )
     data["new_session"] = (data["gap_seconds"] > gap_seconds).astype(int)
     data["session_id"] = data.groupby("visitorid")["new_session"].cumsum()
     data["journey_state"] = data["event"].map(EVENT_TO_STATE)
@@ -247,11 +252,12 @@ def wilson_interval(successes: int, runs: int, z: float = 1.96) -> tuple[float, 
 def load_fitted_matrices(
     cutoff: str,
     session_gap_seconds: int,
+    db_path: str = str(DB_PATH),
 ) -> tuple[
     dict[str, dict[str, dict[str, float]]],
     dict[str, dict[str, int]],
 ]:
-    con = duckdb.connect(str(DB_PATH), read_only=True)
+    con = duckdb.connect(str(db_path), read_only=True)
     con.execute("SET threads TO 4")
     rows = con.execute(
         """
@@ -357,7 +363,7 @@ def load_fitted_matrices(
         SELECT segment, from_state, to_state, support
         FROM counts
         """,
-        [cutoff, session_gap_seconds],
+        [cutoff, session_gap_seconds * 1000],
     ).fetchall()
     con.close()
 

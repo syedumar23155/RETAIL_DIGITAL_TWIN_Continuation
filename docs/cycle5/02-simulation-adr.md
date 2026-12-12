@@ -24,7 +24,7 @@ Use a first-order Markov journey model over derived states:
 
 `Browse -> Cart -> Purchase` and inferred `Exit`.
 
-Sessions are split at 30 minutes of inactivity. Sensitivity checks are 15 and 60 minutes. Cart abandonment is inferred only when a session ends after Cart with no Purchase. No checkout state or revenue is created.
+Sessions are split at 30 minutes of inactivity. Sensitivity checks are 15 and 60 minutes. RetailRocket's `timestamp` column is Unix epoch milliseconds, so configured session gaps in seconds must be multiplied by 1,000 before comparison. Application-reported gap values remain in seconds. Cart abandonment is inferred only when a session ends after Cart with no Purchase. No checkout state or revenue is created.
 
 Transition probabilities will be conditioned on Digital Twin segment and estimated from the train period only. Sparse segments and zero-history customers fall back to segment support, then population priors.
 

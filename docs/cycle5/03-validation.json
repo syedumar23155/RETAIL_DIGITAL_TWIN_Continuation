@@ -1,50 +1,72 @@
 {
   "chronologicalSplit": {
-    "trainCutoff": "2015-09-01",
+    "trainCutoffExclusive": "2015-09-01",
     "testEvents": 303710,
-    "testPurchasers": 1290
+    "testPurchasers": 1290,
+    "timestampUnit": "Unix milliseconds",
+    "minTimestamp": 1430622004384,
+    "maxTimestamp": 1442545187788,
+    "minDatetime": "2015-05-03 03:00:04.384000",
+    "maxDatetime": "2015-09-18 02:59:47.788000"
   },
   "sessionSensitivity": {
     "900": {
       "Browse": {
-        "Browse": 0.002610252369390362,
-        "Cart": 0.0006002568069881197,
-        "Purchase": 4.2182488193121555e-07,
-        "Exit": 0.9967890689987395
+        "Browse": 0.3119670924457284,
+        "Cart": 0.01746476976262558,
+        "Purchase": 0.001462785284686914,
+        "Exit": 0.6691053525069591
       },
-      "trainingTransitions": 2433634
+      "trainingTransitions": 2405558
     },
     "1800": {
       "Browse": {
-        "Browse": 0.004659044029126091,
-        "Cart": 0.001211056170902762,
-        "Purchase": 4.218238143165315e-07,
-        "Exit": 0.9941294779761568
+        "Browse": 0.32540671392464526,
+        "Cart": 0.01731220996840753,
+        "Purchase": 0.001503117457892781,
+        "Exit": 0.6557779586490544
       },
-      "trainingTransitions": 2433632
+      "trainingTransitions": 2390759
     },
     "3600": {
       "Browse": {
-        "Browse": 0.009288185583170157,
-        "Cart": 0.0020559796781130543,
-        "Purchase": 2.109129747756519e-06,
-        "Exit": 0.988653725608969
+        "Browse": 0.33540765446883763,
+        "Cart": 0.017151461746381526,
+        "Purchase": 0.0015114018068806449,
+        "Exit": 0.6459294819779002
       },
-      "trainingTransitions": 2433623
+      "trainingTransitions": 2379351
     }
   },
   "baselineVsConditioned": {
-    "globalBrowseExit": 0.9941294779761568,
-    "engagedBrowserBrowseExit": 0.9835066411969764
+    "globalBrowseExit": 0.6557779586490544,
+    "engagedBrowserBrowseExit": 0.2494964285448829
   },
   "purchaseCalibration": {
-    "brierScore": 0.008294113594491405,
+    "brierScore": 0.008294113594471995,
     "population": 1407580,
-    "buyers": 11719
+    "buyers": 11719,
+    "interpretation": "Full-population diagnostic; not a held-out calibration estimate."
+  },
+  "benchmark": {
+    "numRuns": 100,
+    "maxSteps": 15,
+    "seed": 2026,
+    "elapsedSeconds": 0.045734,
+    "runsPerSecond": 2186.57,
+    "outcomes": {
+      "converted": 28,
+      "abandoned": 63,
+      "horizonReached": 9
+    }
   },
   "limitations": [
-    "The existing simulated matrices are learned from pre-cutoff events, but full held-out path-distance tests remain to be added.",
-    "Checkout and revenue are unavailable in RetailRocket.",
-    "Counterfactual policy effects are assumed, not causal."
+    "Timestamp gaps are computed in milliseconds; session thresholds are converted from seconds.",
+    "Sessions and Exit/abandonment are inferred from event sequences.",
+    "The conversion interval is a Wilson interval over simulated runs, not a causal-effect interval.",
+    "Intervention parameters remain assumed and do not estimate causal effects.",
+    "Full held-out path-distance, occupancy, and dwell-time validation remains open.",
+    "The Brier score is an overall diagnostic, not a time-separated calibration evaluation.",
+    "RetailRocket contains no checkout state or item prices."
   ]
 }

@@ -167,3 +167,12 @@ DONE / Evidence: build, tests, lint and responsive shell screenshots. / Risks: r
 ### Status
 
 DONE / Evidence: unit/API tests, benchmark and validation artifact. / Risks: policy effects remain assumed, and held-out path-distance and dwell-time validation remain open. / Next: rebuild the Journey Simulator around the v2 API flow.
+
+### 2026-12-12 — timestamp-unit audit correction
+
+- Independent inspection of the raw DuckDB showed `events.timestamp` is Unix epoch milliseconds (example `1430622004384`), while the original engine compared timestamp differences directly with a seconds-valued session gap.
+- Corrected both the pandas sessionizer and DuckDB training query to compare millisecond differences against `session_gap_seconds * 1000`; `sessionize_events` now reports its `gap_seconds` column in seconds.
+- Added regression coverage for the 1,800-second boundary and a miniature DuckDB holdout test proving rows on the cutoff date do not enter fitted transitions.
+- Regenerated `docs/cycle5/03-validation.json` and `.md` with `python docs/cycle5/revalidate.py`. Corrected population Browse→Exit estimates are 0.669105 / 0.655778 / 0.645929 at 15 / 30 / 60 minutes; corrected 30-minute Engaged Browser Browse→Exit is 0.249496. These supersede the previously recorded near-1.0 exit probabilities.
+- The old 0.6343-second benchmark also used the invalid sessionization and is superseded. The checked-in command records a fresh seeded 100-path measurement and its outcomes; this is a local benchmark, not a latency guarantee.
+- Remaining limitation: full held-out path-distance/occupancy validation is still open; intervention effects remain assumed, not causal.
