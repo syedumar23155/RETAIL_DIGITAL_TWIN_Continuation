@@ -13,9 +13,10 @@ Branch: `improve/auto`
 |---|---|---|
 | M0 | Complete in history | `cycle5-m0`; reassessment and recorded baseline exist. |
 | M1 | Complete in history | `cycle5-m1`; design direction, provenance system, shell evidence and improvement log. |
-| M2 | Corrected and verified; correction commit pending | Corrected Unix-ms sessionization; temporal cutoff regression; full suite 15 passed; validation artifacts regenerated from the reproducible script. The immutable `cycle5-m2` tag predates this correction; use the follow-up correction tag/commit as source of truth. |
-| M3 | Functional implementation complete; visual click-through not run | Learned simulator UI uses v2 API, matched-seed baseline/intervention, intervals, outcome distribution, sample path playback, assumptions and experiment history. Current lint/type-check/build pass; backend suite passes. Local route returned HTTP 200. Browser host unavailable, so manual visual checks are listed below. |
-| M4 | Not started | Other route redesign remains open per reassessment. |
+| M2 | Complete and verified | `7eea631`; corrected Unix-ms sessionization; temporal cutoff regression; validation artifacts regenerated. |
+| M3 | Functional implementation complete; visual click-through not run | Learned simulator UI uses v2 API, matched-seed baseline/intervention, intervals, outcome distribution, sample path playback, assumptions and experiment history. Local route returned HTTP 200; visual check pending. |
+| Research Layer (1–4 + Report Sync) | Complete and verified | `f1bc54c`, `a5e8ff8` (MAPIE split-conformal coverage `90.5248%` + Prediction Lab badge); `17b076a` (bootstrap CIs, 8-feature ablations, exact McNemar); `243b31b` (separate-protocol session recommender eval); `6ba0e65` (`PAPER_OUTLINE.md` traced to `CLAIM_LEDGER.md`); `REPORT_SYNC.md` updated. |
+| M4 | Not started | Product milestones in `docs/ideas/PLAN_FROM_CLI.md` (M0 fixed; M1 A5 Credibility Meter, M2 A3 Stress-Tester, M3 B4 Shareable URLs/Evidence Pack, M4 B2 Ctrl+K Ask the Twin, M5 C1 Judge Mode) + remaining route redesign. |
 | M5 | Not started | CI, Playwright E2E/accessibility, responsive screenshot capture, performance, architecture sync and final report remain open. |
 | Step 4 industry layer | Ready to start | Begin reliability next: Pydantic models and request validation, generated OpenAPI/client, request IDs and consistent error envelopes. Then test pyramid, CI/Docker, UX, model ops, performance, supported showpieces and docs. |
 
