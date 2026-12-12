@@ -10,6 +10,7 @@ pandas
 numpy
 scikit-learn
 xgboost
+mapie==1.6.0  # Split conformal prediction sets for the temporal purchase classifier
 
 # --- Notebooks / EDA ---
 matplotlib
