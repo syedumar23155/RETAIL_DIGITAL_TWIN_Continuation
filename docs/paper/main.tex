@@ -1,0 +1,215 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{NEXORA AI: Leakage-Free Customer Digital Twins, Split-Conformal Uncertainty, and Sessionized Markov Counterfactuals for Sparse E-Commerce Streams}
+
+\author{
+  \IEEEauthorblockN{[TODO: Author Name(s)]}
+  \IEEEauthorblockA{[TODO: Department, Institution, City, Country]\\
+  Email: [TODO: author@institution.edu]}
+}
+
+\maketitle
+
+\begin{abstract}
+E-commerce clickstream logs combine extreme positive-class imbalance with severe interaction sparsity, while omitting session identifiers, prices, checkout steps, and randomized treatment assignments. In the RetailRocket log of 2,756,101 events across 1,407,580 visitors, only 11,719 visitors (0.83\%) ever purchase, and 85.79\% emit at most two events. Evaluating purchase models on random splits of lifetime aggregates inflates Receiver Operating Characteristic Area Under the Curve (ROC-AUC) to 0.9740 via future-target leakage. We present NEXORA AI, a provenance-enforced Customer Digital Twin system integrating strict point-in-time propensity scoring, distribution-free conformal uncertainty sets, dual-protocol recommendation evaluation, and Unix-millisecond sessionized Markov journey simulation. On a chronological holdout of 1,250,856 visitors (227 buyers), a calibrated Extreme Gradient Boosting (XGBoost) classifier achieves 0.7581 ROC-AUC and 0.000181 Brier score, outperforming a cart-activity heuristic (0.6893 ROC-AUC; paired bootstrap $\Delta\text{AUC}=+0.0668$, 95\% confidence interval $[+0.0344,+0.0971]$), while split-conformal prediction attains 90.52\% empirical marginal coverage at 90\% nominal confidence. Under a strictly separated next-session interaction protocol (28,023 session pairs), our hybrid recommender improves HitRate@10 over popularity (0.009920 vs.\ 0.008457, McNemar $p=4.455\times 10^{-3}$) and lowers mean item popularity by 19.9\%, whereas gains on the sparse 1,290-buyer transaction holdout are non-significant ($p=0.5811$). Finally, a 30-minute sessionized Markov engine isolates assumed interventions from empirical priors. Key limitations include marginal rather than class-conditional conformal guarantees and non-causal counterfactual parameters.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Customer digital twin, temporal data leakage, conformal prediction, Markov journey simulation, session-based recommendation, probability calibration.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Online retail platforms log fine-grained interaction events---product views, shopping-cart additions, and completed transactions---at massive scale, yet turning raw clickstreams into trustworthy decision support remains error-prone. Real-world behavioral logs frequently omit explicit session boundaries, product prices, catalog descriptions, checkout stages, and reasons for abandonment. Simultaneously, visitor histories follow a steep long-tail distribution: in the public RetailRocket dataset, 1,325,326 of 1,407,580 visitors (94.16\%) remain passive browsers, 1,207,552 (85.79\%) record at most two events, and only 11,719 (0.8326\%) complete a transaction.
+
+Standard analytics pipelines often obscure these constraints behind two methodological shortcuts. First, aggregating visitor events across an entire observation window and applying a random cross-sectional train--test split leaks future purchase behavior into engineered features, producing artificially optimistic discrimination that collapses under temporal deployment~\cite{kaufman2012leakage,ji2023critical}. Second, presenting uncalibrated reweighted probabilities, mixing transaction-level and session-level recommender protocols~\cite{ludewig2018evaluation}, or labeling heuristic policy multipliers as causal uplift misleads downstream operators.
+
+We present \textbf{NEXORA AI}, an integrated Customer Digital Twin architecture engineered to enforce temporal hygiene, explicit uncertainty quantification, and end-to-end data provenance across predictive, recommendation, and journey-simulation subsystems (Fig.~\ref{fig:architecture}). Rather than proposing a new machine learning algorithm, our contribution lies in the \textbf{systems integration and evaluation discipline} uniting established statistical and sequential tools within one verifiable workspace.
+
+Specifically, we investigate three research questions (RQs) answerable directly from the repository data and artifacts:
+\begin{itemize}
+  \item \textbf{RQ1 (Leakage Inflation and Calibration):} How severely does lifetime-feature random-split leakage inflate purchase discrimination relative to a strict point-in-time temporal holdout, and how effectively do prior-shift calibration and split-conformal prediction restore calibrated probabilities and valid uncertainty sets?
+  \item \textbf{RQ2 (Sessionization and Segment-Conditioned Journeys):} How sensitive are derived first-order Markov transition probabilities to the inactivity gap $g\in\{15,30,60\}$ minutes, and how closely do segment-conditioned transitions separate exit propensity and reproduce held-out state occupancy?
+  \item \textbf{RQ3 (Sparsity, Priors, and Recommender Protocols):} How heavily does visitor sparsity constrain behavioral scoring, and how do hybrid recommendation gains diverge between a sparse temporal transaction holdout and a dense next-session interaction protocol?
+\end{itemize}
+
+This work makes four concrete contributions, tagged honestly with their verification status:
+\begin{enumerate}
+  \item \textbf{Temporal Leakage Audit and Prior-Shift Calibration} (\emph{supported by evidence}): We quarantine a leaked lifetime-split model (0.9740 ROC-AUC) against a point-in-time temporal holdout (0.7581 ROC-AUC, $n=1{,}250{,}856$), verify closed-form odds-ratio calibration (Brier $0.129546 \to 0.000181$), and establish paired bootstrap and exact McNemar significance alongside eight-feature median-imputation ablations.
+  \item \textbf{Distribution-Free Conformal Prediction Sets} (\emph{supported by evidence} for marginal coverage; \emph{conditional on GAP-4} for minority-class coverage): We wrap the frozen temporal XGBoost model with Model Agnostic Prediction Interval Estimator (MAPIE) split-conformal prediction, achieving 90.52\% empirical marginal coverage at 90\% confidence.
+  \item \textbf{Dual-Protocol Hybrid Recommender Evaluation} (\emph{supported by evidence}): We segregate September transaction holdout testing ($n=1{,}290$, seeded $p=0.5811$) from a 28,023-pair next-session interaction benchmark ($p=4.455\times 10^{-3}$), quantifying coverage and popularity-bias trade-offs.
+  \item \textbf{Millisecond-Accurate Sessionized Markov Simulator} (\emph{supported by evidence} for sensitivity and aggregate occupancy; \emph{conditional on GAP-2 and GAP-5} for multi-segment divergence and causality): We correct a timestamp-unit bug ($1{,}800\text{ ms}$ vs.\ $1{,}800{,}000\text{ ms}$), characterize 15/30/60-minute stability, and isolate hypothetical policies under explicit \texttt{ASSUMED} provenance.
+\end{enumerate}
+
+\section{Related Work}
+\subsection{Customer Digital Twins}
+Tao et al.~\cite{tao2019digital} synthesize the industrial digital twin paradigm around continuous synchronization between physical assets and virtual state representations. Translating this concept to e-commerce requires replacing physical sensor streams with stateful clickstream updates $S_{t+1}=U(S_t, e_t)$ backed by columnar analytics and persistent state stores, while maintaining strict separation between historical logs and synthetic channel probes.
+
+\subsection{Session-Based and Sequential Recommendation}
+Neural sequential recommenders such as GRU4Rec~\cite{hidasi2016session} and self-attentive SASRec~\cite{kang2018self} learn transition patterns over ordered item sequences. However, Ludewig and Jannach~\cite{ludewig2018evaluation} demonstrated across sparse retail benchmarks---including RetailRocket~\cite{retailrocket2015}---that well-tuned co-occurrence and session-nearest-neighbor baselines frequently rival neural architectures under consistent protocols. Accordingly, we anchor our engine on inverse-document-frequency (IDF) dampened item co-occurrence combined with segment and popularity priors, reporting both accuracy and popularity-bias metrics.
+
+\subsection{Markov and Monte Carlo Journey Models}
+Montgomery et al.~\cite{montgomery2004modeling} pioneered clickstream path modeling, and Anderl et al.~\cite{anderl2016mapping} established graph-based first- and higher-order Markov attribution over heuristic last-touch rules. We adopt a parsimonious first-order absorbing Markov formulation over inferred funnel states with train-only estimation, Laplace smoothing, segment-to-population backoff, and seeded Monte Carlo Wilson confidence intervals (CIs).
+
+\subsection{Data Leakage and Temporal Evaluation}
+Kaufman et al.~\cite{kaufman2012leakage} formalized learn--predict separation to prevent target leakage from future or aggregate covariates, while Ji et al.~\cite{ji2023critical} showed that ignoring global chronological boundaries in recommender splits inflates offline accuracy. We enforce strict temporal cutoffs (\texttt{2015-08-15} and \texttt{2015-09-01}) across purchase modeling, conformal calibration, recommendation indexing, and Markov matrix estimation.
+
+\subsection{Calibration, Conformal Prediction, and Explainability}
+Brier~\cite{brier1950verification} introduced the proper quadratic scoring rule for probabilistic forecasts, and Niculescu-Mizil and Caruana~\cite{niculescu2005predicting} and Guo et al.~\cite{guo2017calibration} showed that boosted trees and deep networks require post-hoc probability calibration. To move beyond point probabilities, split conformal prediction~\cite{vovk2005algorithmic,angelopoulos2023gentle} via MAPIE~\cite{cordier2023mapie} yields finite-sample marginal set-valued guarantees atop frozen classifiers~\cite{chen2016xgboost}. For interpretability, Lundberg and Lee~\cite{lundberg2017unified} formalized SHapley Additive exPlanations (SHAP) for local attribution; our implementation currently pairs global XGBoost split gains with median-imputation ablations, leaving per-customer TreeSHAP as open work (GAP-1).
+
+\section{Problem Setting and Data}
+We study the public RetailRocket e-commerce dataset~\cite{retailrocket2015} stored in an indexed DuckDB database. The observed event table contains $2{,}756{,}101$ records spanning \texttt{2015-05-03 03:00:04.384} through \texttt{2015-09-18 02:59:47.788} (recorded in Unix epoch milliseconds), comprising $2{,}664{,}312$ \texttt{view}, $69{,}332$ \texttt{addtocart}, and $22{,}457$ \texttt{transaction} events across $1{,}407{,}580$ unique visitors, $235{,}061$ distinct items, and $1{,}669$ category hierarchy nodes.
+
+\textbf{Sparsity and Skew:} Behavioral profiles reveal severe class imbalance and interaction poverty: only $11{,}719$ visitors ($0.8326\%$) record at least one purchase ($11{,}581$ \texttt{Buyer} and $138$ \texttt{Power Buyer} profiles), while $1{,}325{,}326$ ($94.16\%$) are \texttt{Passive Visitor}, $43{,}389$ are \texttt{Window Shopper}, and $27{,}146$ are \texttt{Engaged Browser}. Across the entire population, $1{,}207{,}552$ visitors ($85.79\%$) emit at most two total events.
+
+\textbf{Unobserved Quantities and Provenance Taxonomy:} RetailRocket provides no explicit session identifiers, item prices, product titles, checkout events, abandonment causes, or physical/mobile channel telemetry. To prevent unverified claims from leaking into user-facing outputs, NEXORA AI assigns every datum one of five provenance labels: \texttt{OBSERVED} (raw event fields), \texttt{DERIVED} (sessionized transitions, aggregations, and statistical summaries), \texttt{PREDICTED} (XGBoost and MAPIE outputs), \texttt{SIMULATED} (seeded Monte Carlo trajectory counts), and \texttt{ASSUMED} (non-causal policy multipliers), plus \texttt{SYNTHETIC} for demonstration mobile/store test events.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_architecture.pdf}
+  \caption{End-to-end NEXORA AI architecture linking RetailRocket observed logs ($n=2{,}756{,}101$ events), DuckDB pre-cutoff feature/session pipelines, temporal XGBoost + MAPIE conformal sets, dual-protocol recommender indexing, and the seeded Markov simulator under explicit provenance tags.}
+  \label{fig:architecture}
+\end{figure*}
+
+\section{Method}
+Table~\ref{tab:notation} summarizes our notation.
+
+\begin{table}[t]
+\centering
+\caption{Summary of Notation}
+\label{tab:notation}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Definition \\
+\midrule
+$S(t)$ & Twin state tuple $\langle I, M, C, J, P\rangle$ at event step $t$ \\
+$g$ & Session inactivity gap threshold ($g \in \{900, 1800, 3600\}$ s) \\
+$\mathbf{P}^{(c)}$ & $4\times 4$ Markov transition matrix for scope $c$ \\
+$\alpha$ & Laplace smoothing pseudocount ($\alpha=1.0$) \\
+$s$ & Explicit pseudo-random seed ($s=2026$) \\
+$w$ & Training positive-class weight (\texttt{scale\_pos\_weight}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Stateful Customer Digital Twin}
+Each visitor is represented as a mutable state vector $S(t) = \langle I, M, C, J, P \rangle$, where $I$ holds segment, customer-lifetime-value (CLV) tier, and behavioral archetype; $M$ stores cumulative views, cart additions, purchases, channel counts, and exponentially decayed category affinities ($\gamma=0.85$); $C$ tracks active session basket items, dwell time capped at 300 s per step, and a heuristic browsing fatigue score; $J$ tracks discrete funnel stage and churn risk; and $P$ stores propensity and next-best-action policy state. Incoming events $e_t$ trigger deterministic updates $S(t+1) = U(S_t, e_t)$ persisted to SQLite on top of immutable DuckDB baselines.
+
+\subsection{Sessionization and Absorbing Markov Journey Model}
+Because \texttt{events.timestamp} is stored in Unix milliseconds, consecutive same-visitor events are split into sessions whenever $\Delta t_{\text{ms}} > 1000\,g$, defaulting to $g = 1800$ s (30 minutes), with sensitivity evaluated at $g \in \{900, 3600\}$ s. Within each pre-cutoff session (\texttt{date < 2015-09-01}), raw events map to states $\mathcal{S} = \{\text{Browse}, \text{Cart}, \text{Purchase}, \text{Exit}\}$ via \texttt{view} $\mapsto$ \texttt{Browse}, \texttt{addtocart} $\mapsto$ \texttt{Cart}, and \texttt{transaction} $\mapsto$ \texttt{Purchase}. Sequences containing a purchase are truncated at the first \texttt{Purchase} event; sessions ending without \texttt{Purchase} append an inferred terminal \texttt{Exit} transition.
+
+For each scope $c \in \{\text{POPULATION}\} \cup \text{Segments}$, transition probabilities are estimated exclusively from pre-cutoff training sessions using Laplace smoothing ($\alpha = 1.0$):
+\begin{equation}
+  P^{(c)}_{ij} = \frac{N^{(c)}_{ij} + \alpha}{\sum_{k \in \mathcal{S}} N^{(c)}_{ik} + \alpha |\mathcal{S}|},
+\end{equation}
+where $N^{(c)}_{ij}$ counts observed transitions $i \to j$. When a segment exhibits zero row support for state $i$, the engine backs off deterministically to the global \texttt{POPULATION} prior $\mathbf{P}^{(\text{POP})}$.
+
+\subsection{Seeded Monte Carlo and Assumed Policy Interventions}
+Given an initial \texttt{Browse} state, maximum horizon $H=15$ steps, run budget $N_{\text{MC}}$, and explicit seed $s$, the simulator draws stochastic trajectories via NumPy \texttt{default\_rng(s)} and computes empirical conversion rates alongside 95\% Wilson confidence intervals. Hypothetical policies act as named, bounded transition multipliers (\texttt{ASSUMED} provenance): \texttt{RE\_ENGAGEMENT} scales \texttt{Cart -> Exit} by $0.65$; \texttt{DISCOVERY} scales \texttt{Browse -> Cart} by $1.25$ and \texttt{Browse -> Exit} by $0.90$; and \texttt{RECOMMENDATION} scales \texttt{Browse -> Cart} by $1.15$, followed by row renormalization. Because no randomized treatment data exist in RetailRocket, these multipliers represent non-causal scenario stress tests.
+
+\subsection{Leakage-Free Purchase Propensity, Calibration, and MAPIE Sets}
+To eliminate lifetime leakage, we construct eight point-in-time features strictly prior to cutoff $T_{\text{obs}}$ (\texttt{total\_views}, \texttt{total\_addtocarts}, \texttt{view\_to\_cart\_rate}, \texttt{cart\_rate\_flag}, \texttt{engagement\_score\_clean} $= \text{views} + 3\,\text{carts}$, \texttt{total\_events\_clean}, \texttt{activity\_ratio} $= \text{carts}/(\text{views}+1)$, and \texttt{engagement\_percentile\_clean}), predicting whether the visitor transacts in $[T_{\text{obs}}, T_{\text{end}})$. No purchase counts appear as inputs.
+
+Because extreme class imbalance induces $w = 4894.5642$ in XGBoost (\texttt{max\_depth=3}, 100 trees, \texttt{learning\_rate=0.05}, \texttt{reg\_lambda=10.0}), raw \texttt{predict\_proba} outputs $p_{\text{raw}}$ overestimate population purchase rates. We apply zero-parameter prior-shift odds division:
+\begin{equation}
+  p_{\text{cal}} = \frac{p_{\text{raw}}}{p_{\text{raw}} + w(1 - p_{\text{raw}})},
+\end{equation}
+preserving rank order and ROC-AUC while aligning the decision threshold ($0.98 \mapsto 0.0099$) to the true base rate. Next, we fit a MAPIE~\cite{cordier2023mapie} \texttt{SplitConformalClassifier} (\texttt{conformity\_score="lac"}, \texttt{confidence\_level=0.90}, \texttt{prefit=True}) on a 20\% stratified slice ($219{,}076$ rows) of the temporal calibration pool (\texttt{obs < 2015-08-15}, target \texttt{Aug 15--31}), outputting set-valued predictions $\hat{C}(x) \subseteq \{\text{Non-buyer}, \text{Buyer}\}$.
+
+\subsection{Hybrid Recommendation Engine}
+Our recommender blends three pre-September layers (\texttt{train\_before="2015-09-01"}): (1) weighted item popularity (\texttt{view=1}, \texttt{addtocart=3}, \texttt{transaction=5}), (2) IDF-dampened item co-occurrence over cart/purchase histories ($c_{ab}/\ln(1+\text{pop}_b)$), and (3) segment-conditioned pools, combined via intent-tier slot weights ($47.5\%$ collaborative, $31.2\%$ popularity, $21.3\%$ segment-aware across served lists).
+
+\section{Experimental Setup}
+All experiments execute on Windows 11 (\texttt{Intel64 Family 6 Model 142 Stepping 10}) using Python 3.14.0, DuckDB 1.5.6, XGBoost 3.2.0, scikit-learn 1.9.0, MAPIE 1.6.0, and SciPy 1.17.1, with random seed $s=2026$ (split seed $42$ for train/validation/conformal splits).
+
+\textbf{Chronological Splits:} For purchase prediction, \texttt{train\_full} uses \texttt{obs < 2015-08-15} with targets in \texttt{[2015-08-15, 2015-09-01)} ($876{,}306$ train / $219{,}077$ validation rows; $179$ / $45$ buyers), and the temporal holdout uses \texttt{obs < 2015-09-01} with targets $\ge$ \texttt{2015-09-01} ($1{,}250{,}856$ visitors, $227$ buyers). For journey matrices and recommender training, all events strictly before \texttt{2015-09-01} form the training corpus, and the $303{,}710$ events on or after \texttt{2015-09-01} ($1{,}290$ transaction visitors) form the chronological holdout.
+
+\textbf{Baselines and Statistical Tests:} Purchase modeling compares XGBoost against Logistic Regression, Random Forest, Gradient Boosting, a zero-parameter \texttt{cart\_rate\_flag == 1} heuristic, and the quarantined random $70/15/15$ lifetime split ($211{,}137$ rows, $1{,}758$ buyers). Significance is assessed via $B=200$ paired bootstraps on a stratified $50{,}000$-row sample (all $227$ buyers plus $49{,}773$ sampled negatives) and exact two-sided McNemar binomial tests across all $1{,}250{,}856$ rows. Recommender evaluation separates \textbf{Protocol 1} (temporal transaction holdout, $1{,}290$ buyers, $B=1{,}000$ bootstraps) from \textbf{Protocol 2} (next-session any-event prediction across $28{,}023$ September session pairs from $16{,}281$ multi-session visitors, $B=500$ bootstraps), reporting HitRate@10, Mean Reciprocal Rank (MRR@10), catalog coverage, and Average Recommendation Popularity (ARP).
+
+\section{Results}
+
+\subsection{RQ1: Leakage Inflation, Calibration, Ablations, and Conformal Coverage}
+Table~\ref{tab:model_metrics} and Fig.~\ref{fig:leakage} quantify the severity of cross-sectional leakage. The quarantined lifetime-split model reports 0.9740 ROC-AUC and 0.3779 PR-AUC, whereas under strict temporal separation (\texttt{obs < 2015-09-01} predicting September buyers at a 0.0181\% target base rate), XGBoost achieves 0.7581 ROC-AUC (5-fold CV mean $0.7695 \pm 0.0478$) and 0.0200 PR-AUC. On the stratified bootstrap sample, XGBoost outperforms the \texttt{cart\_rate\_flag} heuristic ($0.6890$ ROC-AUC) by $+0.0668$ ROC-AUC (95\% CI $[+0.0344, +0.0971]$, $p=0.0000$). Across all $1{,}250{,}856$ holdout rows at the calibrated cutoff ($0.0099$), exact McNemar yields $32{,}838$ XGBoost-only correct decisions versus $62$ heuristic-only ($p < 10^{-12}$); restricted to the 227 buyers, the heuristic catches 62 buyers missed by XGBoost ($p=4.337\times 10^{-19}$) at the cost of $0.0027$ precision versus $0.0437$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig2_leakage_comparison.pdf}
+  \caption{Leakage inflation under random lifetime splits ($n=211{,}137$, 1,758 buyers) versus strict temporal holdout evaluation ($n=1{,}250{,}856$, 227 buyers).}
+  \label{fig:leakage}
+\end{figure}
+
+\input{tables/tab_model_metrics.tex}
+
+As shown in Fig.~\ref{fig:calibration}, prior-shift calibration collapses Brier error from $0.129546$ (raw reweighted scores) to $0.000181$ ($\text{LogLoss}=0.001545$) across the temporal holdout without altering ranking. Median-imputation ablations (Table~\ref{tab:feature_ablations}) confirm that \texttt{total\_views} ($\Delta\text{AUC}=+0.0235$), \texttt{engagement\_score\_clean} ($+0.0225$), \texttt{total\_events\_clean} ($+0.0211$), and \texttt{engagement\_percentile\_clean} ($+0.0139$) drive statistically significant discrimination ($p=0.0000$), whereas ablating \texttt{view\_to\_cart\_rate} slightly improves AUC ($-0.0059$, 95\% CI $[-0.0144, -0.0007]$), indicating ratio noise on 1--2 view visitors. MAPIE split conformal prediction achieves $90.5248\%$ empirical marginal coverage on the $1{,}250{,}856$-row holdout ($1{,}247{,}939$ singleton sets, $0$ both-label sets, and $2{,}917$ empty sets).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_calibration_reliability.pdf}
+  \caption{Reliability curves on the temporal holdout ($n=1{,}250{,}856$, 227 buyers) before (10 uniform probability bins, left) and after (9 log-spaced bins, right) closed-form prior-shift odds division.}
+  \label{fig:calibration}
+\end{figure*}
+
+\input{tables/tab_feature_ablations.tex}
+
+\subsection{RQ2: Sessionization Sensitivity, Segment Separation, and Occupancy Fit}
+Correcting the millisecond comparison bug reduced population \texttt{Browse -> Exit} probability from an invalid $0.994129$ (1.8 s timeout artifact) to $0.655778$ at $g=1800$ s. Table~\ref{tab:session_sensitivity} shows smooth stability across 15-, 30-, and 60-minute gaps ($0.669105 / 0.655778 / 0.645929$ across 2.38--2.41M pre-September transitions). Segment conditioning sharply separates behavioral cohorts (Fig.~\ref{fig:transitions}): \texttt{Engaged Browser} lowers \texttt{Browse -> Exit} to $0.249496$ and raises \texttt{Browse -> Cart} to $0.186823$ (versus $0.017312$ globally).
+
+\input{tables/tab_session_sensitivity.tex}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_markov_transitions.pdf}
+  \caption{Fitted 30-minute Laplace-smoothed Markov transition matrices learned strictly before \texttt{2015-09-01} for \texttt{POPULATION} (left) and \texttt{Engaged Browser} (right).}
+  \label{fig:transitions}
+\end{figure*}
+
+Comparing 2,000 seeded Monte Carlo paths (\texttt{POPULATION}, $s=2026$) against all $201{,}751$ observed September holdout sessions (Fig.~\ref{fig:occupancy}) demonstrates close aggregate agreement: observed state occupancy (\texttt{Browse} $0.5782$, \texttt{Cart} $0.0137$, \texttt{Purchase} $0.00301$, \texttt{Exit} $0.4051$; mean length $1.445$ steps) closely tracks simulated occupancy ($0.5928$, $0.0113$, $0.00297$, $0.3929$; mean length $1.526$ steps). Fig.~\ref{fig:interventions} illustrates \texttt{ASSUMED} counterfactual outcomes for \texttt{Power Buyer} visitor \texttt{C-1150086} ($N=500$, $s=2026$): baseline \texttt{NONE} converts $25.4\%$ ($95\%$ CI $[21.8\%, 29.4\%]$), whereas \texttt{RE\_ENGAGEMENT} ($26.6\%$) and \texttt{RECOMMENDATION} ($27.2\%$) overlap baseline CIs and \texttt{DISCOVERY} reaches $32.0\%$ ($[28.1\%, 36.2\%]$).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig5_occupancy_validation.pdf}
+  \caption{Held-out September 2015 observed session state occupancy and path-length distribution ($n=201{,}751$ sessions, $g=1800$ s) versus 2,000 seeded Markov Monte Carlo rollouts ($s=2026$). Formal per-segment divergence tests remain open (GAP-2).}
+  \label{fig:occupancy}
+\end{figure*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig6_interventions_assumed.pdf}
+  \caption{Baseline (\texttt{DERIVED}) versus counterfactual policy conversion rates (\texttt{ASSUMED} non-causal multipliers) for \texttt{C-1150086} (\texttt{Power Buyer}, $N=500$, $s=2026$) with 95\% Wilson CIs.}
+  \label{fig:interventions}
+\end{figure}
+
+\subsection{RQ3: Sparsity, Prior Backoff, and Dual Recommender Protocols}
+Because $85.79\%$ of visitors emit at most two events and only $98$ of $1{,}290$ September test buyers carry pre-September collaborative history, recommender evaluation outcomes depend heavily on the protocol (Table~\ref{tab:recommender_metrics}). Under \textbf{Protocol 1} (temporal transaction holdout, $n=1{,}290$ buyers, seeded $s=2026$), Hybrid attains \texttt{HitRate@10 = 0.0326} versus Popularity $0.0302$ ($+0.0022$, 95\% bootstrap CI $[-0.0031, +0.0078]$, McNemar $8$ vs.\ $5$, $p=0.5811$), demonstrating that the previously logged unseeded $+12.9\%$ uplift ($0.0341$) is statistically indistinguishable from sampling noise at this buyer sample size. Under the separate \textbf{Protocol 2} (28,023 next-session any-event pairs across 16,281 multi-session visitors), Hybrid improves \texttt{HitRate@10} significantly ($0.009920$ vs.\ $0.008457$, McNemar $120$ vs.\ $79$, $p=4.455\times 10^{-3}$), expands catalog coverage $99.7\times$ ($997$ vs.\ $10$ items), and lowers Average Recommendation Popularity by $19.9\%$ ($1608.7$ vs.\ $2007.1$), while trading top-1 head rank (\texttt{MRR@10}: $0.004279$ vs.\ $0.005662$).
+
+\input{tables/tab_recommender_metrics.tex}
+
+\section{Discussion and Limitations}
+Our findings underscore three practical lessons for retail digital twins. First, random splits over lifetime aggregates can overstate temporal ROC-AUC by more than $0.21$ points ($0.9740$ vs.\ $0.7581$), making chronological learn--predict separation mandatory. Second, separating Protocol~1 from Protocol~2 prevents misinterpreting next-session interaction gains as statistically significant purchase-lift guarantees on sparse buyer pools. Third, explicit provenance tagging keeps engineering demonstrations---such as synthetic mobile/store events or parametric policy multipliers---distinct from empirical findings.
+
+Several limitations bound these conclusions (documented in \texttt{GAPS.md}):
+\begin{itemize}
+  \item \textbf{Unobserved Retail Context (GAP-5):} RetailRocket omits session IDs, prices, checkout steps, and randomized exposures; \texttt{Exit} is inferred and all intervention multipliers are \texttt{ASSUMED}, non-causal inputs.
+  \item \textbf{Conformal Coverage Scope (GAP-4):} MAPIE guarantees 90\% \emph{marginal} coverage ($90.52\%$ observed with $2{,}917$ empty boundary sets), not buyer-class conditional coverage on the $0.0181\%$ minority positive class.
+  \item \textbf{Local Explainability and Baseline CIs (GAP-1, GAP-3):} Local per-customer TreeSHAP explanations (GAP-1) and paired bootstrap CIs across unpersisted sklearn baselines (GAP-3) remain uncomputed; [TODO: integrate TreeSHAP and persist baseline pickles].
+  \item \textbf{Multi-Segment Journey Divergence (GAP-2, GAP-6):} Aggregate September occupancy matches closely (Fig.~\ref{fig:occupancy}), yet formal per-segment Total Variation divergence across all five segments, semi-Markov dwell times, and live Bayesian shrinkage UI meters (GAP-6) remain open; [TODO: add segment TV/KL audit and shrinkage UI].
+  \item \textbf{External Validity:} Results reflect one 4.5-month anonymous web storefront from 2015 and require multi-merchant validation before generalization.
+\end{itemize}
+
+\section{Conclusion and Future Work}
+We presented NEXORA AI, a Customer Digital Twin platform combining point-in-time temporal XGBoost propensity scoring, closed-form prior-shift calibration, MAPIE split-conformal sets, dual-protocol hybrid recommendation, and millisecond-verified sessionized Markov simulation under an explicit provenance contract. Empirical validation across 2.75M RetailRocket events shows that quarantining leakage, quantifying uncertainty via bootstraps and conformal sets, and separating transaction from next-session recommender benchmarks yield modest but honest, reproducible metrics. Future work will close GAP-1 through GAP-6 by adding Mondrian class-conditional conformal calibration, per-customer TreeSHAP attributions, formal multi-segment Total Variation journey tests, and live sparse-visitor shrinkage scoring.
+
+\section*{Acknowledgments}
+[TODO: Add funding, institutional, and supervisor acknowledgments.] The authors acknowledge the use of AI coding and writing assistants (GitHub Copilot and Gemini in Antigravity CLI) for drafting portions of the Cycle 5 statistical evaluation scripts, LaTeX manuscript structure, and prose editing across Sections~I--VIII; all empirical analyses, figures, tables, and scientific conclusions were verified directly against repository code and data by the authors, who take full responsibility for the accuracy and integrity of the manuscript.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
