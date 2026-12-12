@@ -44,3 +44,17 @@ def test_bootstrap_and_ablation_artifact_contract():
     rec = data["recommenderTemporal"]
     assert rec["customersEvaluated"] == 1_290
     assert "do not compare directly" in rec["directComparisonWarning"].lower()
+
+
+def test_session_recommender_eval_artifact_contract():
+    path = ROOT / "docs" / "cycle5" / "SESSION_RECOMMENDER_EVAL.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+
+    assert data["sessionGapSeconds"] == 1800
+    assert data["sessionPairsEvaluated"] == 28_023
+    assert data["multiSessionVisitors"] == 16_281
+    assert "must not be compared directly" in data["directComparisonWarning"].lower()
+    assert 0.0 <= data["hybridHitRateAt10"] <= 1.0
+    assert 0.0 <= data["hybridMRRAt10"] <= 1.0
+    assert data["hybridCatalogCoverage"] > data["popularityCatalogCoverage"]
+    assert data["popularityMetrics"]["popularityBiasReductionPct"] > 0.0

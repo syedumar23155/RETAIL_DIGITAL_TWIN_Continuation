@@ -1,0 +1,45 @@
+{
+  "protocol": "Session-based next-session holdout (30-minute inactivity gap, events >= 2015-09-01)",
+  "directComparisonWarning": "SEPARATE PROTOCOL: Evaluates next-session any-event (view/addtocart/transaction) interactions across multi-session September visitors; MUST NOT be compared directly with the September transaction-only temporal holdout.",
+  "sessionGapSeconds": 1800,
+  "septemberEvents": 303710,
+  "multiSessionVisitors": 16281,
+  "sessionPairsEvaluated": 28023,
+  "catalogItemsTotal": 235061,
+  "bootstraps": 500,
+  "seed": 2026,
+  "hybridHitRateAt10": 0.009920422510081005,
+  "popularityHitRateAt10": 0.008457338614709346,
+  "hybridMRRAt10": 0.004278529144710495,
+  "popularityMRRAt10": 0.005662284778546421,
+  "hybridCatalogCoverage": 0.004241452218785762,
+  "popularityCatalogCoverage": 4.25421486337589e-05,
+  "uniqueItemsRecommended": 997,
+  "popularityMetrics": {
+    "hybridMeanItemPopularity": 1608.6603825429113,
+    "popularityMeanItemPopularity": 2007.1,
+    "hybridMedianItemPopularity": 1501.0,
+    "popularityMedianItemPopularity": 1757.0,
+    "popularityBiasReductionPct": 19.851508019385612,
+    "hybridNonTop100Share": 0.03644149448667166,
+    "popularityNonTop100Share": 0.0
+  },
+  "hitDifferenceBootstrap": {
+    "estimate": 0.0014571601898440568,
+    "ciLow": 0.0004808550119544661,
+    "ciHigh": 0.002373942832673161,
+    "pTwoSided": 0.0
+  },
+  "mrrDifferenceBootstrap": {
+    "estimate": -0.0013845665040451464,
+    "ciLow": -0.0021009959789266078,
+    "ciHigh": -0.0006790549457956588,
+    "pTwoSided": 0.0
+  },
+  "pairedMcNemarHits": {
+    "modelOnlyCorrect": 120,
+    "baselineOnlyCorrect": 79,
+    "disagreements": 199,
+    "pExactTwoSided": 0.004455031170218073
+  }
+}
