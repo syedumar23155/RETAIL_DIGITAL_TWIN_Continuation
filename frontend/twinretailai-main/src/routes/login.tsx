@@ -1,31 +1,73 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
-import { Loader2, User, Lock, AlertCircle, ShieldCheck } from "lucide-react";
+import { AlertCircle, Loader2, Lock, User } from "lucide-react";
 
-import { GlassCard } from "@/components/premium";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Badge, PillInput } from "@/components/nexora";
+import { JourneyNetworkBackground } from "@/components/login/journey-network-bg";
+import { LoginMarqueeCards } from "@/components/login/login-marquee-cards";
 import { useAuth } from "@/lib/auth";
-import { ApiError } from "@/lib/api";
+import { ApiError, apiGet } from "@/lib/api";
 
 export const Route = createFileRoute("/login")({
   component: LoginPage,
 });
+
+function NexoraMark() {
+  return (
+    <svg
+      width="28"
+      height="28"
+      viewBox="0 0 28 28"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <rect width="28" height="28" rx="8" fill="#0F1733" stroke="#26386B" />
+      <path
+        d="M8.5 19.5V8.5L14 15.2L19.5 8.5V19.5"
+        stroke="#38BDF8"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="19.5" cy="8.5" r="2" fill="#D4FF3A" />
+    </svg>
+  );
+}
 
 function LoginPage() {
   const { login, isAuthenticated, isInitialized } = useAuth();
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [capsLockOn, setCapsLockOn] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [apiHealth, setApiHealth] = useState<"checking" | "online" | "offline">("checking");
 
   useEffect(() => {
     if (isInitialized && isAuthenticated) {
       navigate({ to: "/", replace: true });
     }
   }, [isInitialized, isAuthenticated, navigate]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function checkHealth() {
+      try {
+        const res = await apiGet<{ status?: string }>("/api/health");
+        if (!cancelled) {
+          setApiHealth(res?.status === "ok" ? "online" : "offline");
+        }
+      } catch {
+        if (!cancelled) setApiHealth("offline");
+      }
+    }
+    void checkHealth();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -48,96 +90,153 @@ function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center px-4 py-12 bg-background text-foreground antialiased">
-      <div className="w-full max-w-sm space-y-6">
-        {/* Header Branding */}
-        <div className="text-center space-y-2">
-          <div className="w-10 h-10 rounded-md bg-teal-800 text-white font-bold text-base grid place-items-center mx-auto shadow-xs">
-            RT
+    <div className="dark relative min-h-screen w-full overflow-hidden bg-[#050816] text-[#EAF0FF] flex flex-col justify-between antialiased">
+      {/* Radial blue/violet glows behind center */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        aria-hidden="true"
+        style={{
+          background:
+            "radial-gradient(62% 48% at 50% 42%, rgba(31, 107, 255, 0.22) 0%, rgba(124, 92, 255, 0.14) 42%, rgba(5, 8, 22, 0) 76%)",
+        }}
+      />
+
+      {/* Tilted 3D animated customer-journey network */}
+      <JourneyNetworkBackground />
+
+      {/* Top Bar */}
+      <header className="relative z-10 mx-auto flex w-full max-w-[1360px] items-center justify-between px-5 sm:px-8 pt-6">
+        <div className="flex items-center gap-2.5">
+          <NexoraMark />
+          <div className="flex items-baseline gap-2">
+            <span className="text-sm font-bold tracking-tight text-[#EAF0FF]">NEXORA AI</span>
+            <span className="hidden sm:inline text-[11px] font-medium text-[#8B96B8]">
+              Customer Digital Twin
+            </span>
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground">Retail Digital Twin</h1>
-          <p className="text-xs text-muted-foreground">Sign in to the intelligence workspace</p>
         </div>
 
-        {/* Login Form Card */}
-        <GlassCard className="p-6 sm:p-7 shadow-sm">
-          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-            <div className="space-y-1.5">
-              <Label htmlFor="username" className="text-xs font-semibold text-slate-700">
-                Username
-              </Label>
-              <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
+        <div>
+          {apiHealth === "online" && (
+            <Badge tone="live" dot pulse>
+              All systems operational
+            </Badge>
+          )}
+          {apiHealth === "offline" && (
+            <Badge tone="critical" dot>
+              API offline
+            </Badge>
+          )}
+          {apiHealth === "checking" && (
+            <Badge tone="default" dot>
+              Checking API…
+            </Badge>
+          )}
+        </div>
+      </header>
+
+      {/* Centered Hero + Gradient-Bordered Pill Login Group */}
+      <main className="relative z-10 mx-auto flex w-full max-w-[920px] flex-col items-center px-5 py-10 sm:py-12 text-center">
+        <h1 className="text-[clamp(44px,6.4vw,88px)] font-extrabold tracking-[-0.04em] leading-[1.0] text-[#EAF0FF]">
+          Every shopper,
+          <br />
+          <span className="brand-gradient-text">mirrored in real time.</span>
+        </h1>
+
+        <p className="mt-5 max-w-[540px] text-base sm:text-[18px] leading-relaxed text-[#8B96B8]">
+          Leakage-free purchase scoring, split-conformal uncertainty, and sessionized Markov
+          journeys over 2.75M retail clickstream events.
+        </p>
+
+        {/* Gradient-bordered pill container */}
+        <form onSubmit={handleSubmit} className="mt-9 w-full max-w-[580px]" noValidate>
+          <div className="brand-gradient-border rounded-[28px] sm:rounded-full p-[2px] shadow-[0_18px_50px_-16px_rgba(31,107,255,0.45)]">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 rounded-[26px] sm:rounded-full bg-[#070D21] p-2">
+              <div className="flex-1 min-w-0">
+                <label htmlFor="username" className="sr-only">
+                  Username
+                </label>
+                <PillInput
                   id="username"
                   name="username"
+                  icon={User}
                   autoComplete="username"
                   autoFocus
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="admin"
-                  className="pl-9 h-9 text-xs bg-slate-50 border-border focus:bg-white focus:border-teal-700"
+                  placeholder="Username"
                   disabled={submitting}
                 />
               </div>
-            </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-xs font-semibold text-slate-700">
-                Password
-              </Label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
+              <div className="flex-1 min-w-0">
+                <label htmlFor="password" className="sr-only">
+                  Password
+                </label>
+                <PillInput
                   id="password"
                   name="password"
                   type="password"
+                  icon={Lock}
+                  allowPasswordToggle
+                  onCapsLockChange={setCapsLockOn}
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="pl-9 h-9 text-xs bg-slate-50 border-border focus:bg-white focus:border-teal-700"
+                  placeholder="Password"
                   disabled={submitting}
                 />
               </div>
+
+              <button
+                type="submit"
+                disabled={submitting || !username.trim() || !password}
+                className="h-14 shrink-0 rounded-full bg-[#1F6BFF] px-7 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#1959D6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070D21] disabled:cursor-not-allowed disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Signing in…</span>
+                  </>
+                ) : (
+                  <span>Sign in</span>
+                )}
+              </button>
             </div>
+          </div>
+
+          {/* Feedback states: caps lock + inline error + demo credentials */}
+          <div className="mt-3 min-h-[24px] flex flex-col items-center gap-2">
+            {capsLockOn && (
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-amber/40 bg-amber/12 px-3 py-1 text-[11px] font-medium text-amber">
+                Caps Lock is on
+              </div>
+            )}
 
             {error && (
-              <div className="flex items-start gap-2 rounded-md border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+              <div
+                role="alert"
+                className="inline-flex items-center gap-2 rounded-full border border-rose/40 bg-rose/12 px-4 py-1.5 text-xs text-rose"
+              >
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
-            <Button
-              type="submit"
-              className="w-full h-9 bg-teal-800 text-white text-xs font-semibold hover:bg-teal-900 transition-colors cursor-pointer"
-              disabled={submitting || !username || !password}
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
-                  Authenticating…
-                </>
-              ) : (
-                <>
-                  <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />
-                  Sign In
-                </>
-              )}
-            </Button>
-          </form>
-
-          <div className="mt-5 pt-3 border-t border-border text-center">
-            <p className="text-[11px] text-muted-foreground">
-              Default credentials:{" "}
-              <span className="font-mono text-slate-800 font-semibold">admin</span>
+            <p className="text-[11px] text-[#8B96B8]">
+              Demo credentials:{" "}
+              <span className="tabular-mono text-[#EAF0FF] font-medium">admin</span>
               {" / "}
-              <span className="font-mono text-slate-800 font-semibold">admin123</span>
+              <span className="tabular-mono text-[#EAF0FF] font-medium">admin123</span>
             </p>
           </div>
-        </GlassCard>
-      </div>
+        </form>
+      </main>
+
+      {/* Cropped Floating Preview Cards */}
+      <footer className="relative z-10 w-full">
+        <LoginMarqueeCards />
+      </footer>
     </div>
   );
 }

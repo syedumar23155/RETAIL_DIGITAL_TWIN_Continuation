@@ -135,11 +135,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body className="bg-background text-foreground bg-dot-grid">
         {children}
         <Scripts />
       </body>
@@ -151,6 +151,15 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isLoginRoute = pathname === "/login";
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("rdt_theme");
+      document.documentElement.classList.toggle("dark", stored !== "light");
+    } catch {
+      document.documentElement.classList.add("dark");
+    }
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

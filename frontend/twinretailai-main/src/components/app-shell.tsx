@@ -52,9 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const stored = localStorage.getItem("rdt_theme");
-    const shouldUseDark =
-      stored === "dark" ||
-      (stored === null && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const shouldUseDark = stored !== "light";
     setDarkMode(shouldUseDark);
     document.documentElement.classList.toggle("dark", shouldUseDark);
   }, []);
