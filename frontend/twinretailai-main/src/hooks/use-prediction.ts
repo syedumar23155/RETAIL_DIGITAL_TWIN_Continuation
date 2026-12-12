@@ -66,6 +66,17 @@ export interface PredictionData {
   crossValidation: CrossValidation;
 
   modelComparison: ModelComparison[];
+  conformal: {
+    confidenceLevel: number;
+    empiricalCoverage: number;
+    testRows: number;
+    testBuyers: number;
+    predictionSet: string[];
+    predictionSetLabels: string[];
+    conformityScore: string;
+    method: string;
+    status: string;
+  };
 }
 
 export function usePrediction(visitorId: number | null) {

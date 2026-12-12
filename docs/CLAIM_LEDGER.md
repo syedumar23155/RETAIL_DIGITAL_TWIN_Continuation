@@ -12,3 +12,4 @@
 | 5-fold reference ROC-AUC | 0.9740 | Reference claim; 5-fold CV protocol | Unverified | No Cycle 0 command reproduced this exact claim |
 | 5-fold reference accuracy | 0.9824 | Reference claim; 5-fold CV protocol | Unverified | No Cycle 0 command reproduced this exact claim |
 | 5-fold reference recall | 87.26% | Reference claim; 5-fold CV protocol | Unverified | No Cycle 0 command reproduced this exact claim |
+| MAPIE split-conformal coverage | 90.5248% | 90% confidence; LAC conformity; 1,250,856-row temporal holdout; 227 purchasers | Reproduced | `docs/cycle5/CONFORMAL_PREDICTION.json` |

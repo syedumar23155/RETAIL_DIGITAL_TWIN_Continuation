@@ -89,6 +89,17 @@ interface PredictionData {
   modelPerformance: ModelPerformance;
   crossValidation: CrossValidation;
   modelComparison: ModelComparison[];
+  conformal: {
+    confidenceLevel: number;
+    empiricalCoverage: number;
+    testRows: number;
+    testBuyers: number;
+    predictionSet: string[];
+    predictionSetLabels: string[];
+    conformityScore: string;
+    method: string;
+    status: string;
+  };
 }
 
 function PredictionLab() {
@@ -294,6 +305,36 @@ function PredictionLab() {
                     <span className="text-[10px] text-muted-foreground">Interaction intensity</span>
                   </div>
                 </div>
+
+                {data.conformal && (
+                  <div className="mt-4 p-4 rounded-md border border-primary/20 bg-primary/5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <ShieldCheck className="w-4 h-4 text-primary" />
+                          <span className="text-[11px] uppercase font-semibold tracking-wider text-primary">
+                            Conformal prediction set
+                          </span>
+                          <ProvenanceBadge type="PREDICTED" />
+                        </div>
+                        <div className="mt-2 font-mono text-lg font-semibold text-foreground">
+                          {data.conformal.predictionSet.length
+                            ? `{${data.conformal.predictionSet.join(", ")}}`
+                            : "{empty set}"}
+                        </div>
+                        <div className="mt-1 text-[11px] text-muted-foreground">
+                          {Math.round(data.conformal.confidenceLevel * 100)}% conformal confidence ·
+                          Empirical temporal-holdout coverage{" "}
+                          {(data.conformal.empiricalCoverage * 100).toFixed(2)}%
+                        </div>
+                      </div>
+                      <Chip tone="primary">n={data.conformal.testRows.toLocaleString()}</Chip>
+                    </div>
+                    <div className="mt-3 text-[10px] text-muted-foreground">
+                      MAPIE split conformal · LAC conformity score · temporal holdout
+                    </div>
+                  </div>
+                )}
 
                 {/* Probability vs Threshold Visual Gauge */}
                 <div className="mt-5 p-4 rounded-md border border-border bg-slate-50">

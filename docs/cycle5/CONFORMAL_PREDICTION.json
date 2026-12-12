@@ -1,0 +1,19 @@
+{
+  "method": "MAPIE SplitConformalClassifier",
+  "conformityScore": "lac",
+  "confidenceLevel": 0.9,
+  "dataset": "RetailRocket",
+  "protocol": "Temporal holdout: calibration pool obs < 2015-09-01, test obs < 2015-09-01 -> transactions >= 2015-09-01",
+  "calibrationRows": 219076,
+  "testRows": 1250856,
+  "testBuyers": 227,
+  "empiricalCoverage": 0.9052480861106315,
+  "singletonSetRows": 1247939,
+  "bothLabelSetRows": 0,
+  "emptySetRows": 2917,
+  "singletonSetShare": 0.9976679969556848,
+  "bothLabelSetShare": 0.0,
+  "emptySetShare": 0.002332003044315253,
+  "modelArtifact": "backend/artifacts/xgb_temporal_model.pkl",
+  "status": "Reproduced"
+}

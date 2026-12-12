@@ -222,6 +222,18 @@ def test_temporal_scores_are_served_from_duckdb():
     assert 0.0 <= float(avg_probability) <= 1.0
 
 
+def test_conformal_prediction_set_is_served():
+    client = app.test_client()
+    hdr = _auth_headers(client)
+    response = client.get("/api/prediction/1150086", headers=hdr)
+    assert response.status_code == 200
+    body = response.get_json()
+    assert body["conformal"]["confidenceLevel"] == 0.90
+    assert body["conformal"]["testRows"] == 1_250_856
+    assert 0.0 <= body["conformal"]["empiricalCoverage"] <= 1.0
+    assert isinstance(body["conformal"]["predictionSet"], list)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):
