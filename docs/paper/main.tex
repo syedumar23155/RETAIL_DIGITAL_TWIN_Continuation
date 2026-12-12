@@ -160,7 +160,7 @@ As shown in Fig.~\ref{fig:calibration}, prior-shift calibration collapses Brier 
 \input{tables/tab_feature_ablations.tex}
 
 \subsection{RQ2: Sessionization Sensitivity, Segment Separation, and Occupancy Fit}
-Correcting the millisecond comparison bug reduced population \texttt{Browse -> Exit} probability from an invalid $0.994129$ (1.8 s timeout artifact) to $0.655778$ at $g=1800$ s. Table~\ref{tab:session_sensitivity} shows smooth stability across 15-, 30-, and 60-minute gaps ($0.669105 / 0.655778 / 0.645929$ across 2.38--2.41M pre-September transitions). Segment conditioning sharply separates behavioral cohorts (Fig.~\ref{fig:transitions}): \texttt{Engaged Browser} lowers \texttt{Browse -> Exit} to $0.249496$ and raises \texttt{Browse -> Cart} to $0.186823$ (versus $0.017312$ globally).
+Correcting the millisecond comparison bug reduced population \texttt{Browse -> Exit} probability from an invalid near-unit 1.8 s timeout artifact to $0.655778$ at $g=1800$ s. Table~\ref{tab:session_sensitivity} shows smooth stability across 15-, 30-, and 60-minute gaps ($0.669105 / 0.655778 / 0.645929$ across 2.38--2.41M pre-September transitions). Segment conditioning sharply separates behavioral cohorts (Fig.~\ref{fig:transitions}): \texttt{Engaged Browser} lowers \texttt{Browse -> Exit} to $0.249496$ and raises \texttt{Browse -> Cart} to $0.186823$ (versus $0.017312$ globally).
 
 \input{tables/tab_session_sensitivity.tex}
 
