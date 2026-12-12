@@ -231,6 +231,93 @@ export interface RecentEventsResponse {
   }>;
 }
 
+export interface LearnedJourneyResult {
+  visitorId: string;
+  rawId: number;
+  customerSegment: string;
+  seed: number;
+  numRuns: number;
+  maxSteps: number;
+  sessionGapSeconds: number;
+  trainCutoff: string;
+  backoff: string;
+  outcomes: {
+    converted: number;
+    abandoned: number;
+    horizonReached: number;
+  };
+  metrics: {
+    conversionProbability: number;
+    abandonmentProbability: number;
+    horizonProbability: number;
+    conversionCiLow: number;
+    conversionCiHigh: number;
+    confidenceLevel: number;
+    avgStepsToTerminal: number;
+    medianStepsToTerminal: number;
+  };
+  stageDistribution: Record<string, number>;
+  pathFrequency: Array<{ path: string; count: number; frequency: number }>;
+  samplePaths: string[][];
+  transitionMatrix: Record<string, Record<string, number>>;
+  intervention: {
+    key: string;
+    name: string;
+    description: string;
+    provenance: "DERIVED" | "ASSUMED";
+    parameters: Record<string, Record<string, number>>;
+  };
+  provenance: {
+    method: "Derived";
+    simulation: "Simulated";
+    intervention: "DERIVED" | "ASSUMED";
+  };
+}
+
+export interface ExperimentHistoryRecord {
+  config: {
+    visitorId: number;
+    numRuns: number;
+    maxSteps: number;
+    seed: number;
+    sessionGapSeconds: number;
+    trainCutoff: string;
+    intervention: string;
+  };
+  data: { database: string };
+  results: LearnedJourneyResult;
+  createdAtEpochMs: number;
+}
+
+export function useLearnedJourney(
+  visitorId: number | null,
+  config: {
+    numRuns: number;
+    maxSteps: number;
+    seed: number;
+    sessionGapSeconds: number;
+    intervention: string;
+  },
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: ["learned-journey", visitorId, config],
+    queryFn: () => apiPost<LearnedJourneyResult>(`/api/simulator/${visitorId}/journey/v2`, config),
+    enabled: enabled && visitorId !== null,
+  });
+}
+
+export function useExperimentHistory(enabled = true) {
+  return useQuery({
+    queryKey: ["simulation-experiments"],
+    queryFn: () =>
+      apiGet<{ count: number; experiments: ExperimentHistoryRecord[] }>(
+        "/api/simulator/experiments?limit=10",
+      ),
+    enabled,
+  });
+}
+
 /* ---------------- Queries ---------------- */
 
 export function useSimulatorSamples() {

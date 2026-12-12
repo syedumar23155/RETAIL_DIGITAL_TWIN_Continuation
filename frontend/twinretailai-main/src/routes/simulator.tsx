@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+﻿import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useRef } from "react";
 import {
   GlassCard,
@@ -15,10 +15,13 @@ import {
   useInterventions,
   useReplayStatus,
   useRecentEvents,
+  useLearnedJourney,
+  useExperimentHistory,
   type ScenarioInput,
   type ChannelKey,
   type ChannelInput,
   type SimulatorData,
+  type LearnedJourneyResult,
 } from "@/hooks/use-simulator";
 import {
   ResponsiveContainer,
@@ -58,7 +61,7 @@ export const Route = createFileRoute("/simulator")({
   component: JourneySimulator,
 });
 
-type TabKey = "omnichannel" | "markov" | "counterfactual" | "stream";
+type TabKey = "omnichannel" | "learned" | "markov" | "counterfactual" | "stream";
 
 const CHANNEL_ORDER: ChannelKey[] = ["web", "app", "store"];
 
@@ -78,6 +81,60 @@ function useDebounced<T>(value: T, ms = 250): T {
     return () => clearTimeout(t);
   }, [value, ms]);
   return debounced;
+}
+
+function SamplePathPlayback({ paths }: { paths: LearnedJourneyResult["samplePaths"] }) {
+  const [activeStep, setActiveStep] = useState(0);
+  const stepCount = Math.max(1, ...paths.map((path) => path.length));
+
+  useEffect(() => {
+    setActiveStep(0);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      setActiveStep((step) => (step + 1) % stepCount);
+    }, 700);
+    return () => window.clearInterval(timer);
+  }, [paths, stepCount]);
+
+  if (paths.length === 0) {
+    return <p className="mt-4 text-xs text-muted-foreground">No sample paths were returned.</p>;
+  }
+
+  return (
+    <div className="mt-5 border-t border-border pt-4">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">
+          Sampled paths
+        </div>
+        <ProvenanceBadge type="SIMULATED" />
+      </div>
+      <div className="space-y-2">
+        {paths.slice(0, 5).map((path, pathIndex) => (
+          <div
+            key={`${pathIndex}-${path.join("-")}`}
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            {path.map((state, stateIndex) => (
+              <span
+                key={`${state}-${stateIndex}`}
+                className={`rounded border px-2 py-1 font-mono text-[10px] motion-safe:transition-colors motion-reduce:transition-none ${
+                  stateIndex === activeStep
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-background text-muted-foreground"
+                }`}
+              >
+                {state}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-[11px] text-muted-foreground">
+        Highlight advances through API-returned sample paths. Reduced-motion settings keep the paths
+        static.
+      </p>
+    </div>
+  );
 }
 
 function JourneySimulator() {
@@ -144,6 +201,37 @@ function JourneySimulator() {
     },
     activeTab === "markov",
   );
+
+  const [learnedRuns, setLearnedRuns] = useState(100);
+  const [learnedSteps, setLearnedSteps] = useState(15);
+  const [learnedSeed, setLearnedSeed] = useState(2026);
+  const [learnedGap, setLearnedGap] = useState(1800);
+  const [learnedIntervention, setLearnedIntervention] = useState("NONE");
+  const learnedQuery = useLearnedJourney(
+    id,
+    {
+      numRuns: learnedRuns,
+      maxSteps: learnedSteps,
+      seed: learnedSeed,
+      sessionGapSeconds: learnedGap,
+      intervention: learnedIntervention,
+    },
+    activeTab === "learned",
+  );
+  const learnedBaselineQuery = useLearnedJourney(
+    id,
+    {
+      numRuns: learnedRuns,
+      maxSteps: learnedSteps,
+      seed: learnedSeed,
+      sessionGapSeconds: learnedGap,
+      intervention: "NONE",
+    },
+    activeTab === "learned" && learnedIntervention !== "NONE",
+  );
+  const learnedBaseline =
+    learnedIntervention === "NONE" ? learnedQuery.data : learnedBaselineQuery.data;
+  const experimentHistoryQuery = useExperimentHistory(activeTab === "learned");
 
   // Tab 3: Counterfactual Policy Interventions query
   const interventionsQuery = useInterventions(id, activeTab === "counterfactual");
@@ -339,9 +427,10 @@ function JourneySimulator() {
       <div className="flex flex-wrap items-center gap-1.5 border-b border-border pb-2 text-xs">
         {[
           { key: "omnichannel", label: "1. Omnichannel Scenario Lab", icon: Layers },
-          { key: "markov", label: "2. Markov Monte Carlo Simulation", icon: Shuffle },
-          { key: "counterfactual", label: "3. Counterfactual Policy Comparison", icon: Target },
-          { key: "stream", label: "4. Event Stream & Historical Replay", icon: Radio },
+          { key: "learned", label: "2. Learned Journey Engine", icon: Shuffle },
+          { key: "markov", label: "3. Legacy Monte Carlo", icon: Shuffle },
+          { key: "counterfactual", label: "4. Policy Comparison", icon: Target },
+          { key: "stream", label: "5. Event Stream & Replay", icon: Radio },
         ].map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.key;
@@ -367,7 +456,7 @@ function JourneySimulator() {
         <div className="space-y-6">
           {scenarioQuery.isLoading && (
             <GlassCard className="p-8 text-center text-xs text-muted-foreground">
-              Evaluating omnichannel scenario feature attribution…
+              Evaluating omnichannel scenario feature attributionâ€¦
             </GlassCard>
           )}
 
@@ -428,7 +517,7 @@ function JourneySimulator() {
                       </div>
                     </div>
                     <div className="mt-5 text-xs text-muted-foreground">
-                      {scenarioData.omnichannel.channelsUsed} touchpoint channels ·{" "}
+                      {scenarioData.omnichannel.channelsUsed} touchpoint channels Â·{" "}
                       {scenarioData.omnichannel.totalEvents} simulated events
                     </div>
                   </div>
@@ -655,6 +744,419 @@ function JourneySimulator() {
         </div>
       )}
 
+      {/* TAB 2: DATA-TRAINED LEARNED JOURNEY ENGINE */}
+      {activeTab === "learned" && (
+        <div className="space-y-6">
+          <GlassCard className="p-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3 items-end">
+              <div>
+                <label
+                  htmlFor="learnedRuns"
+                  className="text-[11px] uppercase font-semibold text-muted-foreground tracking-wider block mb-1"
+                >
+                  Monte Carlo runs
+                </label>
+                <select
+                  id="learnedRuns"
+                  value={learnedRuns}
+                  onChange={(e) => setLearnedRuns(Number(e.target.value))}
+                  className="w-full h-9 px-2.5 rounded-md border border-border bg-card text-xs font-mono"
+                >
+                  <option value={50}>50 runs</option>
+                  <option value={100}>100 runs</option>
+                  <option value={200}>200 runs</option>
+                  <option value={500}>500 runs</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor="learnedSteps"
+                  className="text-[11px] uppercase font-semibold text-muted-foreground tracking-wider block mb-1"
+                >
+                  Maximum steps
+                </label>
+                <select
+                  id="learnedSteps"
+                  value={learnedSteps}
+                  onChange={(e) => setLearnedSteps(Number(e.target.value))}
+                  className="w-full h-9 px-2.5 rounded-md border border-border bg-card text-xs font-mono"
+                >
+                  <option value={10}>10 steps</option>
+                  <option value={15}>15 steps</option>
+                  <option value={25}>25 steps</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor="learnedGap"
+                  className="text-[11px] uppercase font-semibold text-muted-foreground tracking-wider block mb-1"
+                >
+                  Session gap
+                </label>
+                <select
+                  id="learnedGap"
+                  value={learnedGap}
+                  onChange={(e) => setLearnedGap(Number(e.target.value))}
+                  className="w-full h-9 px-2.5 rounded-md border border-border bg-card text-xs font-mono"
+                >
+                  <option value={900}>15 minutes</option>
+                  <option value={1800}>30 minutes</option>
+                  <option value={3600}>60 minutes</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor="learnedSeed"
+                  className="text-[11px] uppercase font-semibold text-muted-foreground tracking-wider block mb-1"
+                >
+                  Reproducible seed
+                </label>
+                <input
+                  id="learnedSeed"
+                  type="number"
+                  min={0}
+                  max={2147483647}
+                  value={learnedSeed}
+                  onChange={(e) => setLearnedSeed(Number(e.target.value))}
+                  className="w-full h-9 px-2.5 rounded-md border border-border bg-card text-xs font-mono"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="learnedIntervention"
+                  className="text-[11px] uppercase font-semibold text-muted-foreground tracking-wider block mb-1"
+                >
+                  Intervention
+                </label>
+                <select
+                  id="learnedIntervention"
+                  value={learnedIntervention}
+                  onChange={(e) => setLearnedIntervention(e.target.value)}
+                  className="w-full h-9 px-2.5 rounded-md border border-border bg-card text-xs"
+                >
+                  <option value="NONE">No intervention</option>
+                  <option value="RE_ENGAGEMENT">Cart re-engagement</option>
+                  <option value="DISCOVERY">Discovery improvement</option>
+                  <option value="RECOMMENDATION">Recommendation policy</option>
+                </select>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="text-xs text-muted-foreground">
+                Matrices are fit from events before{" "}
+                <span className="font-mono text-foreground">
+                  {learnedQuery.data?.trainCutoff ?? "2015-09-01"}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => learnedQuery.refetch()}
+                disabled={learnedQuery.isFetching}
+                className="h-9 px-4 rounded-md bg-primary text-primary-foreground text-xs font-semibold inline-flex items-center gap-2"
+              >
+                {learnedQuery.isFetching ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Play className="w-3.5 h-3.5" />
+                )}
+                Run learned simulation
+              </button>
+            </div>
+          </GlassCard>
+
+          {learnedQuery.isLoading && (
+            <GlassCard className="p-10 text-center text-xs text-muted-foreground">
+              Fitting session transitions and running seeded Monte Carlo pathsâ€¦
+            </GlassCard>
+          )}
+
+          {learnedQuery.isError && (
+            <GlassCard className="p-5 border-l-4 border-l-rose-600">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-sm font-semibold">Simulation unavailable</h3>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {learnedQuery.error instanceof Error
+                      ? learnedQuery.error.message
+                      : "The journey API returned an error."}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => learnedQuery.refetch()}
+                  className="h-9 px-3 rounded-md border border-border text-xs font-semibold"
+                >
+                  Retry
+                </button>
+              </div>
+            </GlassCard>
+          )}
+
+          {learnedIntervention !== "NONE" && (
+            <GlassCard className="p-4 border-l-4 border-l-amber-500">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="w-4 h-4 text-amber-700 mt-0.5" />
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-xs font-semibold text-amber-900">
+                      Hypothetical assumption
+                    </h3>
+                    <ProvenanceBadge type="ASSUMED" />
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    This policy parameter is not causal or empirically estimated. Its result is
+                    scenario analysis only.
+                  </p>
+                </div>
+              </div>
+            </GlassCard>
+          )}
+
+          {learnedQuery.data && (
+            <div className="space-y-5">
+              <div className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950">
+                <div className="flex items-center gap-2 font-semibold">
+                  <ProvenanceBadge type="SIMULATED" />
+                  Hypothetical scenario analysis
+                </div>
+                <p className="mt-1">
+                  These seeded paths are model output. An intervention comparison uses the same
+                  visitor, run count, horizon, session gap, and seed; it does not estimate causal
+                  impact.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <GlassCard className="p-5 border-l-4 border-l-slate-500">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">
+                      Baseline conversion
+                    </div>
+                    <ProvenanceBadge type="SIMULATED" />
+                  </div>
+                  {learnedBaseline ? (
+                    <>
+                      <div className="mt-2 font-mono text-3xl font-semibold text-foreground">
+                        {(learnedBaseline.metrics.conversionProbability * 100).toFixed(1)}%
+                      </div>
+                      <div className="mt-1 text-xs text-muted-foreground">
+                        95% interval {(learnedBaseline.metrics.conversionCiLow * 100).toFixed(1)}â€“
+                        {(learnedBaseline.metrics.conversionCiHigh * 100).toFixed(1)}%
+                      </div>
+                    </>
+                  ) : (
+                    <div className="mt-3 text-xs text-muted-foreground">
+                      {learnedBaselineQuery.isLoading
+                        ? "Running matching baseline pathsâ€¦"
+                        : "Baseline comparison unavailable."}
+                    </div>
+                  )}
+                </GlassCard>
+                <GlassCard className="p-5 border-l-4 border-l-emerald-600">
+                  <div className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">
+                    Scenario conversion
+                  </div>
+                  <div className="mt-2 font-mono text-3xl font-semibold text-emerald-700">
+                    {(learnedQuery.data.metrics.conversionProbability * 100).toFixed(1)}%
+                  </div>
+                  <div className="mt-1 text-xs text-muted-foreground">
+                    95% interval {(learnedQuery.data.metrics.conversionCiLow * 100).toFixed(1)}â€“
+                    {(learnedQuery.data.metrics.conversionCiHigh * 100).toFixed(1)}%
+                  </div>
+                </GlassCard>
+                <GlassCard className="p-5 border-l-4 border-l-rose-600">
+                  <div className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">
+                    Inferred abandonment
+                  </div>
+                  <div className="mt-2 font-mono text-3xl font-semibold text-rose-700">
+                    {(learnedQuery.data.metrics.abandonmentProbability * 100).toFixed(1)}%
+                  </div>
+                  <div className="mt-1 text-xs text-muted-foreground">
+                    {learnedQuery.data.outcomes.abandoned} of {learnedQuery.data.numRuns} paths
+                  </div>
+                </GlassCard>
+                <GlassCard className="p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">
+                      Difference vs baseline
+                    </div>
+                    <ProvenanceBadge type="SIMULATED" />
+                  </div>
+                  {learnedBaseline ? (
+                    <>
+                      <div className="mt-2 font-mono text-3xl font-semibold text-foreground">
+                        {(
+                          (learnedQuery.data.metrics.conversionProbability -
+                            learnedBaseline.metrics.conversionProbability) *
+                          100
+                        ).toFixed(1)}
+                        <span className="text-base"> pp</span>
+                      </div>
+                      <div className="mt-1 text-xs text-muted-foreground">
+                        Seed {learnedQuery.data.seed} Â· {learnedQuery.data.backoff}
+                      </div>
+                      <p className="mt-3 text-xs text-muted-foreground">
+                        {learnedIntervention === "NONE"
+                          ? "The baseline run samples likely journeys from transitions learned before the displayed cutoff."
+                          : `Under the stated assumed ${learnedQuery.data.intervention.name.toLowerCase()} parameter, the model's simulated conversion frequency is ${Math.abs((learnedQuery.data.metrics.conversionProbability - learnedBaseline.metrics.conversionProbability) * 100).toFixed(1)} percentage points ${learnedQuery.data.metrics.conversionProbability >= learnedBaseline.metrics.conversionProbability ? "above" : "below"} its matched baseline. This is not a causal estimate.`}
+                      </p>
+                    </>
+                  ) : (
+                    <div className="mt-3 text-xs text-muted-foreground">Waiting for baseline.</div>
+                  )}
+                </GlassCard>
+              </div>
+
+              <GlassCard className="p-5">
+                <SectionTitle
+                  title="Simulated outcome distribution"
+                  subtitle={`${learnedQuery.data.numRuns} paths; outcome counts sum to the run count`}
+                  right={<ProvenanceBadge type="SIMULATED" />}
+                />
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {(
+                    [
+                      ["Simulated transaction state", learnedQuery.data.outcomes.converted],
+                      ["Inferred exit", learnedQuery.data.outcomes.abandoned],
+                      ["Horizon reached", learnedQuery.data.outcomes.horizonReached],
+                    ] as const
+                  ).map(([label, count]) => (
+                    <div key={label}>
+                      <div className="flex items-baseline justify-between gap-3 text-xs">
+                        <span className="text-muted-foreground">{label}</span>
+                        <span className="font-mono font-semibold">
+                          {count} ({((count / learnedQuery.data.numRuns) * 100).toFixed(1)}%)
+                        </span>
+                      </div>
+                      <div
+                        className="mt-2 h-1.5 overflow-hidden rounded bg-muted"
+                        role="img"
+                        aria-label={`${label}: ${count} of ${learnedQuery.data.numRuns} simulated paths`}
+                      >
+                        <div
+                          className="h-full bg-primary motion-safe:transition-[width] motion-reduce:transition-none"
+                          style={{ width: `${(count / learnedQuery.data.numRuns) * 100}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-3 text-[11px] text-muted-foreground">
+                  â€œPurchaseâ€ maps to historical transaction events. Exits are inferred when a
+                  session ends without a transaction; neither simulated outcome is an observed
+                  future event.
+                </p>
+              </GlassCard>
+
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                <GlassCard className="p-5">
+                  <SectionTitle
+                    title="Learned transition matrix"
+                    subtitle="Laplace-smoothed first-order probabilities from pre-cutoff sessions"
+                    right={<ProvenanceBadge type="DERIVED" />}
+                  />
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr className="border-b border-border text-muted-foreground">
+                          <th className="py-2 text-left">From</th>
+                          {["Browse", "Cart", "Purchase", "Exit"].map((state) => (
+                            <th key={state} className="py-2 text-right font-mono">
+                              {state}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {["Browse", "Cart", "Purchase", "Exit"].map((from) => (
+                          <tr key={from} className="border-b border-border/60">
+                            <td className="py-2 font-mono font-semibold">{from}</td>
+                            {["Browse", "Cart", "Purchase", "Exit"].map((to) => (
+                              <td key={to} className="py-2 text-right font-mono">
+                                {(
+                                  (learnedQuery.data?.transitionMatrix[from]?.[to] ?? 0) * 100
+                                ).toFixed(1)}
+                                %
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </GlassCard>
+
+                <GlassCard className="p-5">
+                  <SectionTitle
+                    title="Most frequent simulated paths"
+                    subtitle="Sample paths are stochastic model output, not observed journeys"
+                    right={<ProvenanceBadge type="SIMULATED" />}
+                  />
+                  <div className="space-y-2">
+                    {learnedQuery.data.pathFrequency.slice(0, 8).map((path) => (
+                      <div key={path.path} className="flex items-center gap-3 text-xs">
+                        <div className="flex-1 min-w-0">
+                          <div className="truncate font-mono">{path.path}</div>
+                        </div>
+                        <div className="font-mono text-muted-foreground w-16 text-right">
+                          {(path.frequency * 100).toFixed(1)}%
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <SamplePathPlayback paths={learnedQuery.data.samplePaths} />
+                </GlassCard>
+              </div>
+
+              <GlassCard className="p-5">
+                <SectionTitle
+                  title="Experiment history"
+                  subtitle="Recent configuration and seed records saved locally"
+                  right={<ProvenanceBadge type="DERIVED" />}
+                />
+                {experimentHistoryQuery.data?.experiments.length ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr className="border-b border-border text-muted-foreground">
+                          <th className="py-2 text-left">Visitor</th>
+                          <th className="py-2 text-right">Runs</th>
+                          <th className="py-2 text-right">Seed</th>
+                          <th className="py-2 text-right">Gap</th>
+                          <th className="py-2 text-right">Policy</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {experimentHistoryQuery.data.experiments.map((experiment) => (
+                          <tr
+                            key={`${experiment.config.visitorId}-${experiment.createdAtEpochMs}`}
+                            className="border-b border-border/60"
+                          >
+                            <td className="py-2 font-mono">C-{experiment.config.visitorId}</td>
+                            <td className="py-2 text-right font-mono">
+                              {experiment.config.numRuns}
+                            </td>
+                            <td className="py-2 text-right font-mono">{experiment.config.seed}</td>
+                            <td className="py-2 text-right font-mono">
+                              {experiment.config.sessionGapSeconds}s
+                            </td>
+                            <td className="py-2 text-right">{experiment.config.intervention}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <div className="py-6 text-xs text-muted-foreground">
+                    No experiment records yet.
+                  </div>
+                )}
+              </GlassCard>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* TAB 2: MARKOV MONTE CARLO STOCHASTIC SIMULATION */}
       {activeTab === "markov" && (
         <div className="space-y-6">
@@ -741,7 +1243,7 @@ function JourneySimulator() {
 
           {mcQuery.isLoading && (
             <GlassCard className="p-10 text-center text-xs text-muted-foreground">
-              Running stochastic Markov path sampling across {mcRuns} Monte Carlo journeys…
+              Running stochastic Markov path sampling across {mcRuns} Monte Carlo journeysâ€¦
             </GlassCard>
           )}
 
@@ -1099,7 +1601,7 @@ function JourneySimulator() {
             />
             {interventionsQuery.isLoading && (
               <div className="py-10 text-center text-xs text-muted-foreground">
-                Computing counterfactual simulations across all intervention policies…
+                Computing counterfactual simulations across all intervention policiesâ€¦
               </div>
             )}
             {interventionsQuery.data && (
@@ -1145,7 +1647,7 @@ function JourneySimulator() {
                         <th className="text-left font-semibold py-2">Policy Intervention</th>
                         <th className="text-right font-semibold py-2">Simulated P(Buy)</th>
                         <th className="text-right font-semibold py-2">95% Wilson CI</th>
-                        <th className="text-right font-semibold py-2">Simulated Lift (Δ)</th>
+                        <th className="text-right font-semibold py-2">Simulated Lift (Î”)</th>
                         <th className="text-right font-semibold py-2">Abandonment Rate</th>
                         <th className="text-right font-semibold py-2">Mean Journey Steps</th>
                         <th className="text-right font-semibold py-2">Provenance</th>
@@ -1173,11 +1675,11 @@ function JourneySimulator() {
                           <td className="py-3 text-right font-mono text-slate-600 text-[11px]">
                             {row.ciLow != null && row.ciHigh != null
                               ? `[${(row.ciLow * 100).toFixed(1)}%, ${(row.ciHigh * 100).toFixed(1)}%]`
-                              : "—"}
+                              : "â€”"}
                           </td>
                           <td className="py-3 text-right font-mono font-bold">
                             {row.policy === "NONE" ? (
-                              <span className="text-slate-400">—</span>
+                              <span className="text-slate-400">â€”</span>
                             ) : (
                               <span
                                 className={
@@ -1285,7 +1787,7 @@ function JourneySimulator() {
                       streamEvents.length > 0
                         ? streamEvents.map((e) => ({
                             eventId: String((e.data as Record<string, unknown>)?.eventId ?? e.type),
-                            visitorId: (e.data as Record<string, unknown>)?.customerId ?? "—",
+                            visitorId: (e.data as Record<string, unknown>)?.customerId ?? "â€”",
                             event: String(
                               (e.data as Record<string, unknown>)?.eventType ?? e.type ?? "EVENT",
                             ),
@@ -1319,7 +1821,7 @@ function JourneySimulator() {
                           <span className="text-teal-800 font-bold mr-2">[{evt.channel}]</span>
                           <span className="font-semibold mr-2">{evt.event}</span>
                           <span className="text-slate-500">
-                            C-{String(evt.visitorId)} {evt.itemId ? `· Item #${evt.itemId}` : ""}
+                            C-{String(evt.visitorId)} {evt.itemId ? `Â· Item #${evt.itemId}` : ""}
                           </span>
                         </div>
                         <ProvenanceBadge

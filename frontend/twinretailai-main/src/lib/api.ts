@@ -3,13 +3,13 @@
  *
  * Base URL resolution:
  *  - VITE_API_BASE_URL env var if set
- *  - otherwise http://localhost:5000, matching `python -m backend.app`
+ *  - otherwise http://127.0.0.1:5000, matching `python -m backend.app`
  */
 import type { ZodType } from "zod";
 
 export const API_BASE_URL =
   (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") ??
-  "http://localhost:5000";
+  "http://127.0.0.1:5000";
 
 const TOKEN_KEY = "rdt_auth_token";
 export const AUTH_EXPIRED_EVENT = "rdt:auth-expired";

@@ -102,7 +102,16 @@ export const simulatorSchema = z.object({
     views: z.number(),
     carts: z.number(),
     purchases: z.number(),
-    features: z.record(z.number()),
+    features: z.object({
+      total_views: z.number(),
+      total_addtocarts: z.number(),
+      view_to_cart_rate: z.number(),
+      cart_rate_flag: z.number(),
+      engagement_score_clean: z.number(),
+      total_events_clean: z.number(),
+      activity_ratio: z.number(),
+      engagement_percentile_clean: z.number(),
+    }),
   }),
   prediction: z.object({
     buyProbability: z.number(),
